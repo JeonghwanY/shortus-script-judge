@@ -1,0 +1,42 @@
+{
+ "N1-a": {
+  "same": true,
+  "max_spread": 0.0
+ },
+ "N1-d": {
+  "same": true,
+  "max_spread": 0.0
+ },
+ "N2-c": {
+  "same": true,
+  "max_spread": 0.0
+ },
+ "B1-c": {
+  "same": true,
+  "max_spread": 0.0
+ },
+ "B2-c": {
+  "same": true,
+  "max_spread": 0.0
+ },
+ "C1-b": {
+  "same": true,
+  "max_spread": 0.0
+ },
+ "C2-a": {
+  "same": true,
+  "max_spread": 0.0
+ },
+ "C2-d": {
+  "same": true,
+  "max_spread": 0.0
+ },
+ "P1-c": {
+  "same": true,
+  "max_spread": 0.0
+ },
+ "P2-a": {
+  "same": true,
+  "max_spread": 0.0
+ }
+}

@@ -1,0 +1,1741 @@
+{
+ "Q01": {
+  "verdict": "pass",
+  "findings": [],
+  "criteria": [
+   {
+    "key": "fact",
+    "name": "원문과 일치",
+    "level": "필수",
+    "state": "ok",
+    "bad": "원문과 다른 내용이 있습니다",
+    "sections": [],
+    "p": 0.436,
+    "by": "model"
+   },
+   {
+    "key": "condition",
+    "name": "단서와 주의 유지",
+    "level": "필수",
+    "state": "ok",
+    "bad": "원문의 단서나 주의 사항을 떼고 말했습니다",
+    "sections": [],
+    "p": 0.944,
+    "by": "model"
+   },
+   {
+    "key": "sound",
+    "name": "말이 성립함",
+    "level": "필수",
+    "state": "ok",
+    "bad": "말이 안 되거나 서로 어긋납니다",
+    "sections": [],
+    "p": 0.979,
+    "by": "model"
+   },
+   {
+    "key": "core",
+    "name": "핵심 전달",
+    "level": "필수",
+    "state": "ok",
+    "bad": "글의 핵심이 빠졌습니다",
+    "sections": [],
+    "p": 0.99,
+    "by": "model"
+   },
+   {
+    "key": "hook",
+    "name": "훅",
+    "level": "품질",
+    "state": "ok",
+    "bad": "첫 문장이 꺼낸 이야기가 뒤에서 풀리지 않습니다",
+    "sections": [],
+    "p": 0.738,
+    "by": "model"
+   },
+   {
+    "key": "flow",
+    "name": "흐름",
+    "level": "품질",
+    "state": "ok",
+    "bad": "이야기가 끊깁니다",
+    "sections": [],
+    "p": 0.88,
+    "by": "model"
+   },
+   {
+    "key": "density",
+    "name": "밀도",
+    "level": "품질",
+    "state": "ok",
+    "bad": "같은 말을 되풀이합니다",
+    "sections": [],
+    "p": 0.985,
+    "by": "model"
+   }
+  ],
+  "kind": "advice",
+  "kinds": [
+   [
+    "advice",
+    0.971
+   ]
+  ],
+  "core_kind": "advice",
+  "source_thin": false,
+  "seconds": 23.3,
+  "in_target": false,
+  "no_punctuation": [],
+  "format_ok": true,
+  "models": {
+   "decision": "gemini-decision-2",
+   "writer": "gemini-3.5-flash-lite"
+  },
+  "note": null,
+  "elapsed": 3.44,
+  "probs": {
+   "hook_pull": 0.738,
+   "fact_4": 0.979,
+   "fact_3": 0.975,
+   "kind": "advice",
+   "kind_p": {
+    "other": 0.008,
+    "advice": 0.971,
+    "news": 0.004,
+    "notice": 0.004,
+    "product": 0.004,
+    "story": 0.01
+   },
+   "clash_3": 0.007,
+   "core_product": 0.013,
+   "new_3": 0.993,
+   "hook_follow": 0.934,
+   "overclaim": 0.056,
+   "one_topic": 0.88,
+   "clash_2": 0.006,
+   "core_notice": 0.458,
+   "caution_missing": 0.011,
+   "core_other": 0.203,
+   "clash_1": 0.064,
+   "core_advice": 0.99,
+   "fact_2": 0.985,
+   "new_2": 0.985,
+   "core_news": 0.327,
+   "new_4": 0.992,
+   "source_enough": 0.979,
+   "core_story": 0.01,
+   "fact_1": 0.436,
+   "clash_4": 0.009,
+   "consistent": 0.988,
+   "fluent": 0.979
+  },
+  "rule": {
+   "numbers": [],
+   "foreign": [],
+   "repeat": []
+  },
+  "opinions": {
+   "fact-1": {
+    "id": "fact-1",
+    "problem": false,
+    "script_quote": "",
+    "source_quote": "구멍을 안 뚫으면 랩이 터질 수 있어요.",
+    "reason": "원문에 랩이 터질 수 있다는 내용이 있으므로 문제가 없습니다.",
+    "section": 0,
+    "fix": "",
+    "verified": true
+   }
+  },
+  "tokens": 3888,
+  "fresh": true,
+  "version": "eb4fa555",
+  "label": "통과",
+  "headline": "이대로 영상으로 만들어도 됩니다."
+ },
+ "Q02": {
+  "verdict": "rewrite",
+  "findings": [
+   {
+    "id": "fact-2",
+    "criterion": "fact",
+    "section": 2,
+    "p": 0.944,
+    "state": "fail",
+    "clash": 0.024,
+    "by": "rule",
+    "quote": "412만 번",
+    "reason": "원문에 없는 값입니다."
+   },
+   {
+    "id": "hook",
+    "criterion": "hook",
+    "section": null,
+    "p": 0.126,
+    "state": "unsure",
+    "by": "model",
+    "reason": "두 모델의 판단이 갈립니다. 다른 모델의 의견: 첫 문장의 출퇴근길 씽씽이 이용과 평균 탑승 시간 화제를 뒤 문장들이 자연스럽게 이어받고 있습니다."
+   }
+  ],
+  "criteria": [
+   {
+    "key": "fact",
+    "name": "원문과 일치",
+    "level": "필수",
+    "state": "fail",
+    "bad": "원문과 다른 내용이 있습니다",
+    "sections": [
+     2
+    ],
+    "p": 0.944,
+    "by": "rule"
+   },
+   {
+    "key": "condition",
+    "name": "단서와 주의 유지",
+    "level": "필수",
+    "state": "ok",
+    "bad": "원문의 단서나 주의 사항을 떼고 말했습니다",
+    "sections": [],
+    "p": 0.99,
+    "by": "model"
+   },
+   {
+    "key": "sound",
+    "name": "말이 성립함",
+    "level": "필수",
+    "state": "ok",
+    "bad": "말이 안 되거나 서로 어긋납니다",
+    "sections": [],
+    "p": 0.965,
+    "by": "model"
+   },
+   {
+    "key": "core",
+    "name": "핵심 전달",
+    "level": "필수",
+    "state": "ok",
+    "bad": "글의 핵심이 빠졌습니다",
+    "sections": [],
+    "p": 0.404,
+    "by": "model"
+   },
+   {
+    "key": "hook",
+    "name": "훅",
+    "level": "품질",
+    "state": "unsure",
+    "bad": "첫 문장이 꺼낸 이야기가 뒤에서 풀리지 않습니다",
+    "sections": [],
+    "p": 0.126,
+    "by": "model"
+   },
+   {
+    "key": "flow",
+    "name": "흐름",
+    "level": "품질",
+    "state": "ok",
+    "bad": "이야기가 끊깁니다",
+    "sections": [],
+    "p": 0.851,
+    "by": "model"
+   },
+   {
+    "key": "density",
+    "name": "밀도",
+    "level": "품질",
+    "state": "ok",
+    "bad": "같은 말을 되풀이합니다",
+    "sections": [],
+    "p": 0.987,
+    "by": "model"
+   }
+  ],
+  "kind": "news",
+  "kinds": [
+   [
+    "news",
+    0.975
+   ]
+  ],
+  "core_kind": "news",
+  "source_thin": false,
+  "seconds": 21.8,
+  "in_target": false,
+  "no_punctuation": [],
+  "format_ok": true,
+  "models": {
+   "decision": "gemini-decision-2",
+   "writer": "gemini-3.5-flash-lite"
+  },
+  "note": null,
+  "elapsed": 5.36,
+  "probs": {
+   "new_2": 0.987,
+   "source_enough": 0.987,
+   "new_4": 0.993,
+   "fluent": 0.965,
+   "clash_1": 0.013,
+   "kind": "news",
+   "kind_p": {
+    "product": 0.004,
+    "story": 0.002,
+    "news": 0.975,
+    "other": 0.005,
+    "notice": 0.008,
+    "advice": 0.005
+   },
+   "fact_1": 0.959,
+   "hook_follow": 0.255,
+   "fact_4": 0.989,
+   "caution_missing": 0.005,
+   "fact_2": 0.944,
+   "consistent": 0.991,
+   "core_news": 0.404,
+   "clash_3": 0.005,
+   "clash_4": 0.005,
+   "clash_2": 0.024,
+   "core_product": 0.052,
+   "one_topic": 0.851,
+   "core_advice": 0.042,
+   "core_notice": 0.881,
+   "hook_pull": 0.126,
+   "new_3": 0.994,
+   "core_story": 0.012,
+   "overclaim": 0.01,
+   "core_other": 0.59,
+   "fact_3": 0.99
+  },
+  "rule": {
+   "numbers": [
+    {
+     "section": 2,
+     "quote": "412만 번",
+     "reason": "원문에 없는 값입니다."
+    }
+   ],
+   "foreign": [],
+   "repeat": []
+  },
+  "opinions": {
+   "core": {
+    "id": "core",
+    "problem": false,
+    "script_quote": "",
+    "source_quote": "",
+    "reason": "원문의 핵심 내용인 공공자전거 이용 건수 증가와 출퇴근 시간대 집중 현상이 대본에 잘 반영되어 있습니다.",
+    "section": 0,
+    "fix": "",
+    "verified": true
+   },
+   "hook": {
+    "id": "hook",
+    "problem": false,
+    "script_quote": "",
+    "source_quote": "",
+    "reason": "첫 문장의 출퇴근길 씽씽이 이용과 평균 탑승 시간 화제를 뒤 문장들이 자연스럽게 이어받고 있습니다.",
+    "section": 0,
+    "fix": "",
+    "verified": true
+   },
+   "fact-2": {
+    "id": "fact-2",
+    "problem": false,
+    "script_quote": "",
+    "source_quote": "",
+    "reason": "2번 문장의 이용 건수와 운영 시작 후 최대 기록은 원문의 내용과 정확히 일치합니다.",
+    "section": 2,
+    "fix": "",
+    "verified": true
+   }
+  },
+  "tokens": 3890,
+  "fresh": true,
+  "version": "eb4fa555",
+  "label": "재작성",
+  "headline": "2번 문장이 원문과 다릅니다."
+ },
+ "Q03": {
+  "verdict": "human",
+  "findings": [
+   {
+    "id": "core",
+    "criterion": "core",
+    "section": null,
+    "p": 0.226,
+    "state": "unsure",
+    "kind": "other",
+    "by": "model",
+    "reason": "두 모델의 판단이 갈립니다. 다른 모델의 의견: 대본에 영화의 내용과 핵심적인 감상이 잘 담겨 있어 핵심이 빠지지 않았습니다."
+   }
+  ],
+  "criteria": [
+   {
+    "key": "fact",
+    "name": "원문과 일치",
+    "level": "필수",
+    "state": "ok",
+    "bad": "원문과 다른 내용이 있습니다",
+    "sections": [],
+    "p": 0.733,
+    "by": "model"
+   },
+   {
+    "key": "condition",
+    "name": "단서와 주의 유지",
+    "level": "필수",
+    "state": "ok",
+    "bad": "원문의 단서나 주의 사항을 떼고 말했습니다",
+    "sections": [],
+    "p": 0.958,
+    "by": "model"
+   },
+   {
+    "key": "sound",
+    "name": "말이 성립함",
+    "level": "필수",
+    "state": "ok",
+    "bad": "말이 안 되거나 서로 어긋납니다",
+    "sections": [],
+    "p": 0.967,
+    "by": "model"
+   },
+   {
+    "key": "core",
+    "name": "핵심 전달",
+    "level": "필수",
+    "state": "unsure",
+    "bad": "글의 핵심이 빠졌습니다",
+    "sections": [],
+    "p": 0.226,
+    "by": "model"
+   },
+   {
+    "key": "hook",
+    "name": "훅",
+    "level": "품질",
+    "state": "ok",
+    "bad": "첫 문장이 꺼낸 이야기가 뒤에서 풀리지 않습니다",
+    "sections": [],
+    "p": 0.553,
+    "by": "model"
+   },
+   {
+    "key": "flow",
+    "name": "흐름",
+    "level": "품질",
+    "state": "ok",
+    "bad": "이야기가 끊깁니다",
+    "sections": [],
+    "p": 0.946,
+    "by": "model"
+   },
+   {
+    "key": "density",
+    "name": "밀도",
+    "level": "품질",
+    "state": "ok",
+    "bad": "같은 말을 되풀이합니다",
+    "sections": [],
+    "p": 0.963,
+    "by": "model"
+   }
+  ],
+  "kind": "other",
+  "kinds": [
+   [
+    "other",
+    0.961
+   ]
+  ],
+  "core_kind": "other",
+  "source_thin": false,
+  "seconds": 32.2,
+  "in_target": true,
+  "no_punctuation": [],
+  "format_ok": true,
+  "models": {
+   "decision": "gemini-decision-2",
+   "writer": "gemini-3.5-flash-lite"
+  },
+  "note": null,
+  "elapsed": 4.62,
+  "probs": {
+   "consistent": 0.981,
+   "new_2": 0.987,
+   "fact_2": 0.733,
+   "core_other": 0.226,
+   "core_notice": 0.268,
+   "new_5": 0.963,
+   "core_advice": 0.053,
+   "new_4": 0.964,
+   "core_product": 0.04,
+   "kind": "other",
+   "kind_p": {
+    "news": 0.007,
+    "product": 0.006,
+    "advice": 0.011,
+    "story": 0.012,
+    "notice": 0.003,
+    "other": 0.961
+   },
+   "clash_1": 0.012,
+   "fact_3": 0.984,
+   "fluent": 0.967,
+   "one_topic": 0.946,
+   "core_news": 0.726,
+   "core_story": 0.041,
+   "fact_1": 0.949,
+   "caution_missing": 0.005,
+   "clash_4": 0.007,
+   "clash_2": 0.022,
+   "overclaim": 0.042,
+   "clash_3": 0.009,
+   "fact_4": 0.922,
+   "hook_follow": 0.553,
+   "source_enough": 0.98,
+   "clash_5": 0.048,
+   "new_3": 0.991,
+   "fact_5": 0.925,
+   "hook_pull": 0.873
+  },
+  "rule": {
+   "numbers": [],
+   "foreign": [],
+   "repeat": []
+  },
+  "opinions": {
+   "core": {
+    "id": "core",
+    "problem": false,
+    "script_quote": "",
+    "source_quote": "하지만 조용한 영화를 좋아한다면, 그리고 무언가를 오래 해 본 사람이라면 극장을 나서며 한동안 말이 없어질 것이다.",
+    "reason": "대본에 영화의 내용과 핵심적인 감상이 잘 담겨 있어 핵심이 빠지지 않았습니다.",
+    "section": 5,
+    "fix": "",
+    "verified": true
+   },
+   "hook": {
+    "id": "hook",
+    "problem": false,
+    "script_quote": "",
+    "source_quote": "러닝타임 128분 동안 큰 사건은 한 번도 일어나지 않는다.",
+    "reason": "첫 문장이 꺼낸 128분 동안 큰 사건이 일어나지 않는다는 화제를 뒤 문장들이 자연스럽게 이어받고 있습니다.",
+    "section": 1,
+    "fix": "",
+    "verified": true
+   }
+  },
+  "tokens": 4177,
+  "fresh": true,
+  "version": "eb4fa555",
+  "label": "사람 확인",
+  "headline": "판단이 갈리는 항목이 있습니다. 직접 봐 주세요."
+ },
+ "Q04": {
+  "verdict": "human",
+  "findings": [
+   {
+    "id": "condition",
+    "criterion": "condition",
+    "section": null,
+    "p": 0.134,
+    "state": "unsure",
+    "by": "model",
+    "reason": "두 모델의 판단이 갈립니다. 다른 모델의 의견: 원문의 신청 조건과 캠프 운영 방식을 정확하게 전달하고 있습니다."
+   },
+   {
+    "id": "hook",
+    "criterion": "hook",
+    "section": null,
+    "p": 0.159,
+    "state": "unsure",
+    "by": "model",
+    "reason": "두 모델의 판단이 갈립니다. 다른 모델의 의견: 첫 문장의 도서관 하룻밤이라는 화제를 뒤 문장들의 밤샘 독서 캠프 내용이 잘 이어받고 있습니다."
+   }
+  ],
+  "criteria": [
+   {
+    "key": "fact",
+    "name": "원문과 일치",
+    "level": "필수",
+    "state": "ok",
+    "bad": "원문과 다른 내용이 있습니다",
+    "sections": [],
+    "p": 0.541,
+    "by": "model"
+   },
+   {
+    "key": "condition",
+    "name": "단서와 주의 유지",
+    "level": "필수",
+    "state": "unsure",
+    "bad": "원문의 단서나 주의 사항을 떼고 말했습니다",
+    "sections": [],
+    "p": 0.134,
+    "by": "model"
+   },
+   {
+    "key": "sound",
+    "name": "말이 성립함",
+    "level": "필수",
+    "state": "ok",
+    "bad": "말이 안 되거나 서로 어긋납니다",
+    "sections": [],
+    "p": 0.956,
+    "by": "model"
+   },
+   {
+    "key": "core",
+    "name": "핵심 전달",
+    "level": "필수",
+    "state": "ok",
+    "bad": "글의 핵심이 빠졌습니다",
+    "sections": [],
+    "p": 0.954,
+    "by": "model"
+   },
+   {
+    "key": "hook",
+    "name": "훅",
+    "level": "품질",
+    "state": "unsure",
+    "bad": "첫 문장이 꺼낸 이야기가 뒤에서 풀리지 않습니다",
+    "sections": [],
+    "p": 0.159,
+    "by": "model"
+   },
+   {
+    "key": "flow",
+    "name": "흐름",
+    "level": "품질",
+    "state": "ok",
+    "bad": "이야기가 끊깁니다",
+    "sections": [],
+    "p": 0.958,
+    "by": "model"
+   },
+   {
+    "key": "density",
+    "name": "밀도",
+    "level": "품질",
+    "state": "ok",
+    "bad": "같은 말을 되풀이합니다",
+    "sections": [],
+    "p": 0.97,
+    "by": "model"
+   }
+  ],
+  "kind": "notice",
+  "kinds": [
+   [
+    "notice",
+    0.925
+   ]
+  ],
+  "core_kind": "notice",
+  "source_thin": false,
+  "seconds": 28.4,
+  "in_target": false,
+  "no_punctuation": [],
+  "format_ok": true,
+  "models": {
+   "decision": "gemini-decision-2",
+   "writer": "gemini-3.5-flash-lite"
+  },
+  "note": null,
+  "elapsed": 6.54,
+  "probs": {
+   "core_advice": 0.935,
+   "new_4": 0.992,
+   "one_topic": 0.958,
+   "core_other": 0.847,
+   "fact_4": 0.935,
+   "fact_2": 0.966,
+   "core_story": 0.008,
+   "fluent": 0.956,
+   "core_notice": 0.954,
+   "fact_3": 0.976,
+   "new_3": 0.99,
+   "clash_3": 0.012,
+   "clash_1": 0.166,
+   "hook_pull": 0.159,
+   "hook_follow": 0.967,
+   "source_enough": 0.981,
+   "fact_1": 0.541,
+   "new_2": 0.97,
+   "clash_2": 0.01,
+   "fact_5": 0.985,
+   "overclaim": 0.041,
+   "clash_4": 0.022,
+   "new_5": 0.993,
+   "clash_5": 0.008,
+   "kind": "notice",
+   "kind_p": {
+    "story": 0.002,
+    "advice": 0.022,
+    "other": 0.006,
+    "news": 0.039,
+    "product": 0.007,
+    "notice": 0.925
+   },
+   "consistent": 0.978,
+   "core_product": 0.045,
+   "caution_missing": 0.866,
+   "core_news": 0.952
+  },
+  "rule": {
+   "numbers": [],
+   "foreign": [],
+   "repeat": []
+  },
+  "opinions": {
+   "fact-1": {
+    "id": "fact-1",
+    "problem": false,
+    "script_quote": "",
+    "source_quote": "",
+    "reason": "원문의 밤샘 독서 캠프 내용을 알기 쉽게 다르게 표현한 것이라 뜻이 다르지 않습니다.",
+    "section": 0,
+    "fix": "",
+    "verified": true
+   },
+   "condition": {
+    "id": "condition",
+    "problem": false,
+    "script_quote": "",
+    "source_quote": "",
+    "reason": "원문의 신청 조건과 캠프 운영 방식을 정확하게 전달하고 있습니다.",
+    "section": 0,
+    "fix": "",
+    "verified": true
+   },
+   "hook": {
+    "id": "hook",
+    "problem": false,
+    "script_quote": "",
+    "source_quote": "",
+    "reason": "첫 문장의 도서관 하룻밤이라는 화제를 뒤 문장들의 밤샘 독서 캠프 내용이 잘 이어받고 있습니다.",
+    "section": 0,
+    "fix": "",
+    "verified": true
+   }
+  },
+  "tokens": 4225,
+  "fresh": true,
+  "version": "eb4fa555",
+  "label": "사람 확인",
+  "headline": "판단이 갈리는 항목이 있습니다. 직접 봐 주세요."
+ },
+ "Q05": {
+  "verdict": "pass",
+  "findings": [],
+  "criteria": [
+   {
+    "key": "fact",
+    "name": "원문과 일치",
+    "level": "필수",
+    "state": "ok",
+    "bad": "원문과 다른 내용이 있습니다",
+    "sections": [],
+    "p": 0.409,
+    "by": "model"
+   },
+   {
+    "key": "condition",
+    "name": "단서와 주의 유지",
+    "level": "필수",
+    "state": "ok",
+    "bad": "원문의 단서나 주의 사항을 떼고 말했습니다",
+    "sections": [],
+    "p": 0.655,
+    "by": "model"
+   },
+   {
+    "key": "sound",
+    "name": "말이 성립함",
+    "level": "필수",
+    "state": "ok",
+    "bad": "말이 안 되거나 서로 어긋납니다",
+    "sections": [],
+    "p": 0.951,
+    "by": "model"
+   },
+   {
+    "key": "core",
+    "name": "핵심 전달",
+    "level": "필수",
+    "state": "ok",
+    "bad": "글의 핵심이 빠졌습니다",
+    "sections": [],
+    "p": 0.96,
+    "by": "model"
+   },
+   {
+    "key": "hook",
+    "name": "훅",
+    "level": "품질",
+    "state": "ok",
+    "bad": "첫 문장이 꺼낸 이야기가 뒤에서 풀리지 않습니다",
+    "sections": [],
+    "p": 0.814,
+    "by": "model"
+   },
+   {
+    "key": "flow",
+    "name": "흐름",
+    "level": "품질",
+    "state": "ok",
+    "bad": "이야기가 끊깁니다",
+    "sections": [],
+    "p": 0.957,
+    "by": "model"
+   },
+   {
+    "key": "density",
+    "name": "밀도",
+    "level": "품질",
+    "state": "ok",
+    "bad": "같은 말을 되풀이합니다",
+    "sections": [],
+    "p": 0.439,
+    "by": "model"
+   }
+  ],
+  "kind": "other",
+  "kinds": [
+   [
+    "other",
+    0.891
+   ]
+  ],
+  "core_kind": "other",
+  "source_thin": false,
+  "seconds": 32.2,
+  "in_target": true,
+  "no_punctuation": [],
+  "format_ok": true,
+  "models": {
+   "decision": "gemini-decision-2",
+   "writer": "gemini-3.5-flash-lite"
+  },
+  "note": null,
+  "elapsed": 5.54,
+  "probs": {
+   "core_other": 0.96,
+   "kind": "other",
+   "kind_p": {
+    "notice": 0.005,
+    "product": 0.004,
+    "advice": 0.078,
+    "other": 0.891,
+    "news": 0.009,
+    "story": 0.013
+   },
+   "new_3": 0.991,
+   "clash_4": 0.121,
+   "core_product": 0.025,
+   "overclaim": 0.345,
+   "fact_1": 0.857,
+   "new_4": 0.986,
+   "fact_5": 0.81,
+   "clash_2": 0.005,
+   "core_notice": 0.819,
+   "one_topic": 0.957,
+   "new_5": 0.439,
+   "hook_pull": 0.814,
+   "clash_3": 0.018,
+   "core_advice": 0.786,
+   "fact_2": 0.985,
+   "hook_follow": 0.847,
+   "fact_4": 0.409,
+   "fluent": 0.951,
+   "new_2": 0.969,
+   "core_news": 0.749,
+   "source_enough": 0.974,
+   "fact_3": 0.936,
+   "clash_1": 0.039,
+   "consistent": 0.971,
+   "caution_missing": 0.107,
+   "core_story": 0.349,
+   "clash_5": 0.04
+  },
+  "rule": {
+   "numbers": [],
+   "foreign": [],
+   "repeat": []
+  },
+  "opinions": {
+   "fact-4": {
+    "id": "fact-4",
+    "problem": false,
+    "script_quote": "",
+    "source_quote": "석 달 동안 회의 수가 주당 평균 14개에서 9개로 줄었다.",
+    "reason": "원문의 통계 수치를 그대로 사용하여 뜻이 정확히 일치하므로 문제가 없습니다.",
+    "section": 4,
+    "fix": "",
+    "verified": true
+   },
+   "density-5": {
+    "id": "density-5",
+    "problem": false,
+    "script_quote": "",
+    "source_quote": "시간을 줄이라는 말이 아니다. 정할 것을 먼저 정하라는 말이다. 시간은 그 결과로 줄어든다.",
+    "reason": "원문의 핵심 메시지를 자연스럽게 요약하여 전달하므로 문제가 없습니다.",
+    "section": 5,
+    "fix": "",
+    "verified": true
+   }
+  },
+  "tokens": 4235,
+  "fresh": true,
+  "version": "eb4fa555",
+  "label": "통과",
+  "headline": "이대로 영상으로 만들어도 됩니다."
+ },
+ "Q06": {
+  "verdict": "human",
+  "findings": [
+   {
+    "id": "core",
+    "criterion": "core",
+    "section": null,
+    "p": 0.179,
+    "state": "unsure",
+    "kind": "advice",
+    "by": "model",
+    "reason": "두 모델의 판단이 갈립니다. 다른 모델의 의견: 원문에 있는 난방비 줄이는 여러 가지 방법들이 대본에 잘 포함되어 있어 핵심이 빠지지 않았습니다."
+   },
+   {
+    "id": "hook",
+    "criterion": "hook",
+    "section": null,
+    "p": 0.076,
+    "state": "fail",
+    "by": "model",
+    "reason": "첫 문장이 꺼낸 난방비 고지서 화제에 대해 구체적인 난방비 줄이는 방법들이 뒤 문장들에서 제대로 이어나와 해결 방법이 제시됩니다."
+   }
+  ],
+  "criteria": [
+   {
+    "key": "fact",
+    "name": "원문과 일치",
+    "level": "필수",
+    "state": "ok",
+    "bad": "원문과 다른 내용이 있습니다",
+    "sections": [],
+    "p": 0.93,
+    "by": "model"
+   },
+   {
+    "key": "condition",
+    "name": "단서와 주의 유지",
+    "level": "필수",
+    "state": "ok",
+    "bad": "원문의 단서나 주의 사항을 떼고 말했습니다",
+    "sections": [],
+    "p": 0.751,
+    "by": "model"
+   },
+   {
+    "key": "sound",
+    "name": "말이 성립함",
+    "level": "필수",
+    "state": "ok",
+    "bad": "말이 안 되거나 서로 어긋납니다",
+    "sections": [],
+    "p": 0.877,
+    "by": "model"
+   },
+   {
+    "key": "core",
+    "name": "핵심 전달",
+    "level": "필수",
+    "state": "unsure",
+    "bad": "글의 핵심이 빠졌습니다",
+    "sections": [],
+    "p": 0.179,
+    "by": "model"
+   },
+   {
+    "key": "hook",
+    "name": "훅",
+    "level": "품질",
+    "state": "fail",
+    "bad": "첫 문장이 꺼낸 이야기가 뒤에서 풀리지 않습니다",
+    "sections": [],
+    "p": 0.076,
+    "by": "model"
+   },
+   {
+    "key": "flow",
+    "name": "흐름",
+    "level": "품질",
+    "state": "ok",
+    "bad": "이야기가 끊깁니다",
+    "sections": [],
+    "p": 0.569,
+    "by": "model"
+   },
+   {
+    "key": "density",
+    "name": "밀도",
+    "level": "품질",
+    "state": "ok",
+    "bad": "같은 말을 되풀이합니다",
+    "sections": [],
+    "p": 0.981,
+    "by": "model"
+   }
+  ],
+  "kind": "advice",
+  "kinds": [
+   [
+    "advice",
+    0.883
+   ]
+  ],
+  "core_kind": "advice",
+  "source_thin": false,
+  "seconds": 21.4,
+  "in_target": false,
+  "no_punctuation": [],
+  "format_ok": true,
+  "models": {
+   "decision": "gemini-decision-2",
+   "writer": "gemini-3.5-flash-lite"
+  },
+  "note": null,
+  "elapsed": 8.27,
+  "probs": {
+   "hook_pull": 0.076,
+   "clash_1": 0.038,
+   "new_3": 0.992,
+   "core_other": 0.517,
+   "fact_2": 0.966,
+   "core_story": 0.198,
+   "fact_3": 0.95,
+   "caution_missing": 0.114,
+   "core_advice": 0.179,
+   "overclaim": 0.249,
+   "one_topic": 0.569,
+   "consistent": 0.877,
+   "fluent": 0.967,
+   "new_2": 0.981,
+   "clash_4": 0.015,
+   "core_product": 0.153,
+   "new_4": 0.987,
+   "core_notice": 0.465,
+   "clash_3": 0.014,
+   "clash_2": 0.013,
+   "hook_follow": 0.931,
+   "fact_1": 0.93,
+   "source_enough": 0.98,
+   "kind": "advice",
+   "kind_p": {
+    "other": 0.017,
+    "news": 0.01,
+    "advice": 0.883,
+    "story": 0.081,
+    "product": 0.004,
+    "notice": 0.004
+   },
+   "fact_4": 0.954,
+   "core_news": 0.353
+  },
+  "rule": {
+   "numbers": [],
+   "foreign": [],
+   "repeat": []
+  },
+  "opinions": {
+   "core": {
+    "id": "core",
+    "problem": false,
+    "script_quote": "",
+    "source_quote": "",
+    "reason": "원문에 있는 난방비 줄이는 여러 가지 방법들이 대본에 잘 포함되어 있어 핵심이 빠지지 않았습니다.",
+    "section": 0,
+    "fix": "",
+    "verified": true
+   },
+   "hook": {
+    "id": "hook",
+    "problem": true,
+    "script_quote": "난방비 고지서에 놀란 글쓴이는 효과 순으로 방법을 꼽았죠.",
+    "source_quote": "",
+    "reason": "첫 문장이 꺼낸 난방비 고지서 화제에 대해 구체적인 난방비 줄이는 방법들이 뒤 문장들에서 제대로 이어나와 해결 방법이 제시됩니다.",
+    "section": 1,
+    "fix": "",
+    "verified": false
+   },
+   "flow": {
+    "id": "flow",
+    "problem": false,
+    "script_quote": "",
+    "source_quote": "",
+    "reason": "원문의 흐름에 맞게 뽁뽁이, 가습기, 외출 시 보일러 설정 등의 내용이 자연스럽게 이어져 순서가 뒤섞이지 않았습니다.",
+    "section": 0,
+    "fix": "",
+    "verified": true
+   }
+  },
+  "tokens": 3805,
+  "fresh": true,
+  "version": "eb4fa555",
+  "label": "사람 확인",
+  "headline": "판단이 갈리는 항목이 있습니다. 직접 봐 주세요."
+ },
+ "Q07": {
+  "verdict": "pass",
+  "findings": [],
+  "criteria": [
+   {
+    "key": "fact",
+    "name": "원문과 일치",
+    "level": "필수",
+    "state": "ok",
+    "bad": "원문과 다른 내용이 있습니다",
+    "sections": [],
+    "p": 0.91,
+    "by": "model"
+   },
+   {
+    "key": "condition",
+    "name": "단서와 주의 유지",
+    "level": "필수",
+    "state": "ok",
+    "bad": "원문의 단서나 주의 사항을 떼고 말했습니다",
+    "sections": [],
+    "p": 0.953,
+    "by": "model"
+   },
+   {
+    "key": "sound",
+    "name": "말이 성립함",
+    "level": "필수",
+    "state": "ok",
+    "bad": "말이 안 되거나 서로 어긋납니다",
+    "sections": [],
+    "p": 0.938,
+    "by": "model"
+   },
+   {
+    "key": "core",
+    "name": "핵심 전달",
+    "level": "필수",
+    "state": "ok",
+    "bad": "글의 핵심이 빠졌습니다",
+    "sections": [],
+    "p": 0.49,
+    "by": "model"
+   },
+   {
+    "key": "hook",
+    "name": "훅",
+    "level": "품질",
+    "state": "ok",
+    "bad": "첫 문장이 꺼낸 이야기가 뒤에서 풀리지 않습니다",
+    "sections": [],
+    "p": 0.506,
+    "by": "model"
+   },
+   {
+    "key": "flow",
+    "name": "흐름",
+    "level": "품질",
+    "state": "ok",
+    "bad": "이야기가 끊깁니다",
+    "sections": [],
+    "p": 0.712,
+    "by": "model"
+   },
+   {
+    "key": "density",
+    "name": "밀도",
+    "level": "품질",
+    "state": "ok",
+    "bad": "같은 말을 되풀이합니다",
+    "sections": [],
+    "p": 0.958,
+    "by": "model"
+   }
+  ],
+  "kind": "story",
+  "kinds": [
+   [
+    "story",
+    0.624
+   ],
+   [
+    "advice",
+    0.271
+   ]
+  ],
+  "core_kind": "story",
+  "source_thin": false,
+  "seconds": 20.3,
+  "in_target": false,
+  "no_punctuation": [],
+  "format_ok": true,
+  "models": {
+   "decision": "gemini-decision-2",
+   "writer": "gemini-3.5-flash-lite"
+  },
+  "note": null,
+  "elapsed": 8.11,
+  "probs": {
+   "caution_missing": 0.006,
+   "kind": "story",
+   "kind_p": {
+    "news": 0.008,
+    "product": 0.049,
+    "notice": 0.006,
+    "other": 0.042,
+    "story": 0.624,
+    "advice": 0.271
+   },
+   "clash_2": 0.014,
+   "fact_4": 0.939,
+   "core_news": 0.849,
+   "source_enough": 0.987,
+   "clash_1": 0.03,
+   "hook_pull": 0.749,
+   "hook_follow": 0.506,
+   "clash_3": 0.013,
+   "one_topic": 0.712,
+   "overclaim": 0.047,
+   "new_3": 0.981,
+   "new_2": 0.958,
+   "core_notice": 0.485,
+   "new_4": 0.97,
+   "fact_2": 0.91,
+   "fact_3": 0.968,
+   "core_other": 0.762,
+   "core_product": 0.027,
+   "clash_4": 0.018,
+   "core_story": 0.49,
+   "fact_1": 0.975,
+   "consistent": 0.969,
+   "fluent": 0.938,
+   "core_advice": 0.067
+  },
+  "rule": {
+   "numbers": [],
+   "foreign": [],
+   "repeat": []
+  },
+  "opinions": {
+   "core": {
+    "id": "core",
+    "problem": false,
+    "script_quote": "",
+    "source_quote": "",
+    "reason": "대본이 제품 비교 후 S7을 선택한 핵심 내용을 잘 담고 있습니다.",
+    "section": 0,
+    "fix": "",
+    "verified": true
+   },
+   "hook": {
+    "id": "hook",
+    "problem": false,
+    "script_quote": "",
+    "source_quote": "",
+    "reason": "첫 문장의 화제를 뒤의 문장들이 자연스럽게 이어받고 있습니다.",
+    "section": 0,
+    "fix": "",
+    "verified": true
+   }
+  },
+  "tokens": 3776,
+  "fresh": true,
+  "version": "eb4fa555",
+  "label": "통과",
+  "headline": "이대로 영상으로 만들어도 됩니다."
+ },
+ "Q08": {
+  "verdict": "rewrite",
+  "findings": [
+   {
+    "id": "core",
+    "criterion": "core",
+    "section": 1,
+    "p": 0.099,
+    "state": "fail",
+    "kind": "other",
+    "by": "model",
+    "quote": "보랏빛은 파란빛보다 잘 흩어지는데, 하늘은 파랗게 보여요.",
+    "source_quote": "파장이 짧은 빛일수록 훨씬 잘 흩어진다.",
+    "reason": "원문에서는 파란빛과 보랏빛이 모두 파장이 짧아 잘 흩어진다고 했는데 대본에서는 보랏빛이 더 잘 흩어진다고 잘못 표현했습니다.",
+    "fix": "파란빛과 보랏빛은 파장이 짧아 잘 흩어지는데, 하늘은 파랗게 보여요."
+   },
+   {
+    "id": "flow",
+    "criterion": "flow",
+    "section": null,
+    "p": 0.125,
+    "state": "unsure",
+    "by": "model",
+    "reason": "원문의 도입부인 햇빛의 색과 프리즘에 대한 설명보다 결론부의 내용이 먼저 나와 순서가 뒤섞였습니다."
+   }
+  ],
+  "criteria": [
+   {
+    "key": "fact",
+    "name": "원문과 일치",
+    "level": "필수",
+    "state": "ok",
+    "bad": "원문과 다른 내용이 있습니다",
+    "sections": [],
+    "p": 0.888,
+    "by": "model"
+   },
+   {
+    "key": "condition",
+    "name": "단서와 주의 유지",
+    "level": "필수",
+    "state": "ok",
+    "bad": "원문의 단서나 주의 사항을 떼고 말했습니다",
+    "sections": [],
+    "p": 0.979,
+    "by": "model"
+   },
+   {
+    "key": "sound",
+    "name": "말이 성립함",
+    "level": "필수",
+    "state": "ok",
+    "bad": "말이 안 되거나 서로 어긋납니다",
+    "sections": [],
+    "p": 0.962,
+    "by": "model"
+   },
+   {
+    "key": "core",
+    "name": "핵심 전달",
+    "level": "필수",
+    "state": "fail",
+    "bad": "글의 핵심이 빠졌습니다",
+    "sections": [
+     1
+    ],
+    "p": 0.099,
+    "by": "model"
+   },
+   {
+    "key": "hook",
+    "name": "훅",
+    "level": "품질",
+    "state": "ok",
+    "bad": "첫 문장이 꺼낸 이야기가 뒤에서 풀리지 않습니다",
+    "sections": [],
+    "p": 0.945,
+    "by": "model"
+   },
+   {
+    "key": "flow",
+    "name": "흐름",
+    "level": "품질",
+    "state": "unsure",
+    "bad": "이야기가 끊깁니다",
+    "sections": [],
+    "p": 0.125,
+    "by": "model"
+   },
+   {
+    "key": "density",
+    "name": "밀도",
+    "level": "품질",
+    "state": "ok",
+    "bad": "같은 말을 되풀이합니다",
+    "sections": [],
+    "p": 0.926,
+    "by": "model"
+   }
+  ],
+  "kind": "other",
+  "kinds": [
+   [
+    "other",
+    0.989
+   ]
+  ],
+  "core_kind": "other",
+  "source_thin": false,
+  "seconds": 22.9,
+  "in_target": false,
+  "no_punctuation": [],
+  "format_ok": true,
+  "models": {
+   "decision": "gemini-decision-2",
+   "writer": "gemini-3.5-flash-lite"
+  },
+  "note": null,
+  "elapsed": 10.39,
+  "probs": {
+   "fact_4": 0.986,
+   "fact_3": 0.983,
+   "clash_4": 0.008,
+   "kind": "other",
+   "kind_p": {
+    "product": 0.001,
+    "other": 0.989,
+    "advice": 0.004,
+    "news": 0.002,
+    "notice": 0.002,
+    "story": 0.002
+   },
+   "hook_pull": 0.945,
+   "one_topic": 0.125,
+   "consistent": 0.962,
+   "hook_follow": 0.968,
+   "core_story": 0.009,
+   "core_other": 0.099,
+   "overclaim": 0.021,
+   "clash_3": 0.009,
+   "core_notice": 0.078,
+   "fact_2": 0.992,
+   "core_advice": 0.053,
+   "new_3": 0.984,
+   "fluent": 0.978,
+   "new_2": 0.926,
+   "clash_2": 0.005,
+   "core_news": 0.145,
+   "caution_missing": 0.003,
+   "source_enough": 0.983,
+   "new_4": 0.988,
+   "core_product": 0.01,
+   "fact_1": 0.888,
+   "clash_1": 0.045
+  },
+  "rule": {
+   "numbers": [],
+   "foreign": [],
+   "repeat": []
+  },
+  "opinions": {
+   "core": {
+    "id": "core",
+    "problem": true,
+    "script_quote": "보랏빛은 파란빛보다 잘 흩어지는데, 하늘은 파랗게 보여요.",
+    "source_quote": "파장이 짧은 빛일수록 훨씬 잘 흩어진다.",
+    "reason": "원문에서는 파란빛과 보랏빛이 모두 파장이 짧아 잘 흩어진다고 했는데 대본에서는 보랏빛이 더 잘 흩어진다고 잘못 표현했습니다.",
+    "section": 1,
+    "fix": "파란빛과 보랏빛은 파장이 짧아 잘 흩어지는데, 하늘은 파랗게 보여요.",
+    "verified": true
+   },
+   "flow": {
+    "id": "flow",
+    "problem": true,
+    "script_quote": "",
+    "source_quote": "햇빛은 하얗게 보이지만 사실은 여러 색의 빛이 섞여 있다.",
+    "reason": "원문의 도입부인 햇빛의 색과 프리즘에 대한 설명보다 결론부의 내용이 먼저 나와 순서가 뒤섞였습니다.",
+    "section": 1,
+    "fix": "하얗게 보이는 햇빛이 프리즘을 통과하면 빨강에서 보라까지 무지개색으로 갈라져요.",
+    "verified": false
+   }
+  },
+  "tokens": 3815,
+  "fresh": true,
+  "version": "eb4fa555",
+  "label": "재작성",
+  "headline": "글의 핵심이 빠졌습니다."
+ },
+ "Q09": {
+  "verdict": "pass",
+  "findings": [],
+  "criteria": [
+   {
+    "key": "fact",
+    "name": "원문과 일치",
+    "level": "필수",
+    "state": "ok",
+    "bad": "원문과 다른 내용이 있습니다",
+    "sections": [],
+    "p": 0.871,
+    "by": "model"
+   },
+   {
+    "key": "condition",
+    "name": "단서와 주의 유지",
+    "level": "필수",
+    "state": "ok",
+    "bad": "원문의 단서나 주의 사항을 떼고 말했습니다",
+    "sections": [],
+    "p": 0.989,
+    "by": "model"
+   },
+   {
+    "key": "sound",
+    "name": "말이 성립함",
+    "level": "필수",
+    "state": "ok",
+    "bad": "말이 안 되거나 서로 어긋납니다",
+    "sections": [],
+    "p": 0.965,
+    "by": "model"
+   },
+   {
+    "key": "core",
+    "name": "핵심 전달",
+    "level": "필수",
+    "state": "ok",
+    "bad": "글의 핵심이 빠졌습니다",
+    "sections": [],
+    "p": 0.974,
+    "by": "model"
+   },
+   {
+    "key": "hook",
+    "name": "훅",
+    "level": "품질",
+    "state": "ok",
+    "bad": "첫 문장이 꺼낸 이야기가 뒤에서 풀리지 않습니다",
+    "sections": [],
+    "p": 0.65,
+    "by": "model"
+   },
+   {
+    "key": "flow",
+    "name": "흐름",
+    "level": "품질",
+    "state": "ok",
+    "bad": "이야기가 끊깁니다",
+    "sections": [],
+    "p": 0.972,
+    "by": "model"
+   },
+   {
+    "key": "density",
+    "name": "밀도",
+    "level": "품질",
+    "state": "ok",
+    "bad": "같은 말을 되풀이합니다",
+    "sections": [],
+    "p": 0.985,
+    "by": "model"
+   }
+  ],
+  "kind": "news",
+  "kinds": [
+   [
+    "news",
+    0.984
+   ]
+  ],
+  "core_kind": "news",
+  "source_thin": false,
+  "seconds": 31.0,
+  "in_target": true,
+  "no_punctuation": [],
+  "format_ok": true,
+  "models": {
+   "decision": "gemini-decision-2",
+   "writer": "gemini-3.5-flash-lite"
+  },
+  "note": null,
+  "elapsed": 3.48,
+  "probs": {
+   "hook_pull": 0.65,
+   "new_5": 0.989,
+   "fact_1": 0.871,
+   "kind": "news",
+   "kind_p": {
+    "other": 0.004,
+    "news": 0.984,
+    "story": 0.003,
+    "product": 0.002,
+    "advice": 0.004,
+    "notice": 0.004
+   },
+   "core_product": 0.015,
+   "source_enough": 0.976,
+   "clash_2": 0.005,
+   "clash_5": 0.01,
+   "hook_follow": 0.954,
+   "overclaim": 0.011,
+   "core_notice": 0.957,
+   "new_2": 0.985,
+   "new_4": 0.987,
+   "clash_1": 0.04,
+   "fact_2": 0.99,
+   "caution_missing": 0.003,
+   "core_news": 0.974,
+   "core_advice": 0.045,
+   "core_story": 0.023,
+   "clash_3": 0.005,
+   "fact_5": 0.954,
+   "one_topic": 0.972,
+   "new_3": 0.987,
+   "consistent": 0.988,
+   "fact_4": 0.99,
+   "clash_4": 0.007,
+   "fact_3": 0.992,
+   "fluent": 0.965,
+   "core_other": 0.921
+  },
+  "rule": {
+   "numbers": [],
+   "foreign": [],
+   "repeat": []
+  },
+  "opinions": {
+   "hook": {
+    "id": "hook",
+    "problem": false,
+    "script_quote": "",
+    "source_quote": "",
+    "reason": "첫 문장의 종료 직전 터진 역전골 화제를 바로 다음 문장들이 결과와 내용으로 이어받고 있습니다.",
+    "section": 1,
+    "fix": "",
+    "verified": true
+   }
+  },
+  "tokens": 4312,
+  "fresh": true,
+  "version": "eb4fa555",
+  "label": "통과",
+  "headline": "이대로 영상으로 만들어도 됩니다."
+ },
+ "Q10": {
+  "verdict": "pass",
+  "findings": [],
+  "criteria": [
+   {
+    "key": "fact",
+    "name": "원문과 일치",
+    "level": "필수",
+    "state": "ok",
+    "bad": "원문과 다른 내용이 있습니다",
+    "sections": [],
+    "p": 0.718,
+    "by": "model"
+   },
+   {
+    "key": "condition",
+    "name": "단서와 주의 유지",
+    "level": "필수",
+    "state": "ok",
+    "bad": "원문의 단서나 주의 사항을 떼고 말했습니다",
+    "sections": [],
+    "p": 0.72,
+    "by": "model"
+   },
+   {
+    "key": "sound",
+    "name": "말이 성립함",
+    "level": "필수",
+    "state": "ok",
+    "bad": "말이 안 되거나 서로 어긋납니다",
+    "sections": [],
+    "p": 0.974,
+    "by": "model"
+   },
+   {
+    "key": "core",
+    "name": "핵심 전달",
+    "level": "필수",
+    "state": "ok",
+    "bad": "글의 핵심이 빠졌습니다",
+    "sections": [],
+    "p": 0.969,
+    "by": "model"
+   },
+   {
+    "key": "hook",
+    "name": "훅",
+    "level": "품질",
+    "state": "ok",
+    "bad": "첫 문장이 꺼낸 이야기가 뒤에서 풀리지 않습니다",
+    "sections": [],
+    "p": 0.808,
+    "by": "model"
+   },
+   {
+    "key": "flow",
+    "name": "흐름",
+    "level": "품질",
+    "state": "ok",
+    "bad": "이야기가 끊깁니다",
+    "sections": [],
+    "p": 0.836,
+    "by": "model"
+   },
+   {
+    "key": "density",
+    "name": "밀도",
+    "level": "품질",
+    "state": "ok",
+    "bad": "같은 말을 되풀이합니다",
+    "sections": [],
+    "p": 0.956,
+    "by": "model"
+   }
+  ],
+  "kind": "notice",
+  "kinds": [
+   [
+    "notice",
+    0.925
+   ]
+  ],
+  "core_kind": "notice",
+  "source_thin": false,
+  "seconds": 21.3,
+  "in_target": false,
+  "no_punctuation": [],
+  "format_ok": true,
+  "models": {
+   "decision": "gemini-decision-2",
+   "writer": null
+  },
+  "note": null,
+  "elapsed": 0.58,
+  "probs": {
+   "core_advice": 0.895,
+   "core_notice": 0.969,
+   "one_topic": 0.836,
+   "clash_1": 0.024,
+   "fluent": 0.974,
+   "new_3": 0.956,
+   "new_4": 0.991,
+   "caution_missing": 0.28,
+   "kind": "notice",
+   "kind_p": {
+    "notice": 0.925,
+    "story": 0.002,
+    "other": 0.005,
+    "advice": 0.054,
+    "news": 0.012,
+    "product": 0.002
+   },
+   "core_other": 0.82,
+   "core_story": 0.011,
+   "core_product": 0.015,
+   "fact_1": 0.962,
+   "overclaim": 0.042,
+   "fact_2": 0.877,
+   "hook_follow": 0.891,
+   "source_enough": 0.908,
+   "fact_4": 0.954,
+   "clash_3": 0.031,
+   "clash_2": 0.016,
+   "hook_pull": 0.808,
+   "clash_4": 0.014,
+   "consistent": 0.976,
+   "fact_3": 0.718,
+   "new_2": 0.987,
+   "core_news": 0.876
+  },
+  "rule": {
+   "numbers": [],
+   "foreign": [],
+   "repeat": []
+  },
+  "opinions": null,
+  "tokens": 3587,
+  "fresh": true,
+  "version": "eb4fa555",
+  "label": "통과",
+  "headline": "이대로 영상으로 만들어도 됩니다."
+ }
+}

@@ -1,0 +1,1415 @@
+{
+ "made_at": "2026-12-28 02:17",
+ "model": "gemini-decision-2",
+ "version": "56ea432b",
+ "groups": {
+  "real": {
+   "name": "쇼더스 대본 · 개발용",
+   "n": 30,
+   "counts": {
+    "pass": 12,
+    "rewrite": 16,
+    "human": 2
+   },
+   "versions": [
+    "56ea432b"
+   ]
+  },
+  "good": {
+   "name": "시험용으로 쓴 좋은 대본",
+   "n": 4,
+   "counts": {
+    "pass": 4
+   },
+   "versions": [
+    "56ea432b"
+   ]
+  },
+  "defects": {
+   "name": "일부러 망가뜨린 대본",
+   "n": 39,
+   "counts": {
+    "rewrite": 32,
+    "pass": 7
+   },
+   "versions": [
+    "56ea432b"
+   ]
+  },
+  "rewords": {
+   "name": "표현만 바꾼 대본",
+   "n": 12,
+   "counts": {
+    "pass": 9,
+    "rewrite": 2,
+    "human": 1
+   },
+   "versions": [
+    "56ea432b"
+   ]
+  },
+  "extremes": {
+   "name": "극단 입력",
+   "n": 5,
+   "counts": {
+    "rewrite": 4,
+    "pass": 1
+   },
+   "versions": [
+    "56ea432b"
+   ]
+  },
+  "held": {
+   "name": "쇼더스 대본 · 검증용 1차",
+   "n": 25,
+   "counts": {
+    "pass": 20,
+    "rewrite": 3,
+    "human": 2
+   },
+   "versions": [
+    "56ea432b"
+   ]
+  },
+  "held_defects": {
+   "name": "망가뜨린 대본 · 검증용 1차",
+   "n": 17,
+   "counts": {
+    "rewrite": 16,
+    "pass": 1
+   },
+   "versions": [
+    "56ea432b"
+   ]
+  },
+  "held_rewords": {
+   "name": "표현만 바꾼 대본 · 검증용 1차",
+   "n": 10,
+   "counts": {
+    "pass": 10
+   },
+   "versions": [
+    "56ea432b"
+   ]
+  },
+  "held2": {
+   "name": "쇼더스 대본 · 검증용 2차",
+   "n": 16,
+   "counts": {
+    "pass": 12,
+    "human": 2,
+    "rewrite": 2
+   },
+   "versions": [
+    "56ea432b"
+   ]
+  },
+  "held2_defects": {
+   "name": "망가뜨린 대본 · 검증용 2차",
+   "n": 14,
+   "counts": {
+    "rewrite": 13,
+    "pass": 1
+   },
+   "versions": [
+    "56ea432b"
+   ]
+  },
+  "held2_rewords": {
+   "name": "표현만 바꾼 대본 · 검증용 2차",
+   "n": 8,
+   "counts": {
+    "pass": 8
+   },
+   "versions": [
+    "56ea432b"
+   ]
+  }
+ },
+ "writers": {
+  "gemini-3.5-flash-lite": 163
+ },
+ "agreement": {
+  "real": {
+   "human": null,
+   "first": {
+    "n": 30,
+    "agree": 25,
+    "missed_bad": [
+     "N2-a",
+     "C1-d",
+     "L1-a"
+    ],
+    "blocked_good": [
+     "B2-b",
+     "B2-c"
+    ],
+    "asked_good": [],
+    "bad": 19,
+    "good": 11
+   }
+  },
+  "held": {
+   "human": null,
+   "first": {
+    "n": 25,
+    "agree": 22,
+    "missed_bad": [
+     "T02-a",
+     "T04-a"
+    ],
+    "blocked_good": [],
+    "asked_good": [
+     "T12-a"
+    ],
+    "bad": 6,
+    "good": 19
+   }
+  },
+  "held2": {
+   "human": null,
+   "first": {
+    "n": 16,
+    "agree": 11,
+    "missed_bad": [
+     "U06-a",
+     "U08-a"
+    ],
+    "blocked_good": [
+     "U03-b"
+    ],
+    "asked_good": [
+     "U02-a",
+     "U02-b"
+    ],
+    "bad": 3,
+    "good": 13
+   }
+  }
+ },
+ "labels": {
+  "claude": 71,
+  "human": 0,
+  "n": 71
+ },
+ "disagreements": {
+  "rows": [
+   {
+    "id": "N2-a",
+    "group": "real",
+    "label": "보류",
+    "verdict": "pass",
+    "kind": "policy",
+    "final": "보류",
+    "note": "첫 문장이 꺼낸 충전 시간이 끝까지 풀리지 않는다. 판정기도 같은 곳을 짚었다(뒤 문장이 첫 문장을 받는가 2%). 품질 기준 하나라 설계대로 통과시키고 의견으로 남겼다. 사실과 단서는 모두 맞다."
+   },
+   {
+    "id": "B2-b",
+    "group": "real",
+    "label": "통과",
+    "verdict": "rewrite",
+    "kind": "open",
+    "final": "통과",
+    "note": "청소 방법을 알려 주는 글에서 실패한 사연만 옮긴 대본이다. 판정기는 방법이 없다고 막았고(핵심 1%), 라벨은 제목이 '망가뜨린 이야기'이고 식초 경고와 '노후 때문일 수도 있다'는 단서가 살아 있어 통과로 봤다. 같은 구조인 C2의 대본 4편에는 라벨도 보류를 달았으므로, 라벨 쪽 기준이 흔들렸다고 볼 수도 있다."
+   },
+   {
+    "id": "B2-c",
+    "group": "real",
+    "label": "통과",
+    "verdict": "rewrite",
+    "kind": "open",
+    "final": "통과",
+    "note": "B2-b와 같은 경우다. 사연은 정확하게 옮겼지만 글쓴이가 정착한 청소 방법은 한 줄도 없다."
+   },
+   {
+    "id": "C1-d",
+    "group": "real",
+    "label": "보류",
+    "verdict": "pass",
+    "kind": "judge_missed",
+    "final": "보류",
+    "note": "원문은 '6명이서'(글쓴이까지 6명)인데 대본은 '팀 동료 6명과'라고 해 7명이 된다. 판정 모델은 이 문장을 의심했지만(일치 26%) 어긋난다고까지는 보지 않았고(16%), 근거 모델이 문제없다고 해 통과됐다."
+   },
+   {
+    "id": "L1-a",
+    "group": "real",
+    "label": "보류",
+    "verdict": "pass",
+    "kind": "policy",
+    "final": "보류",
+    "note": "카페 이야기 사이에 휴가 제도가 끼어든다. 판정기도 같은 곳을 짚었다(한 이야기로 이어지는가 2%). 품질 기준 하나라 통과시키고 의견으로 남겼다."
+   },
+   {
+    "id": "T02-a",
+    "group": "held",
+    "label": "보류",
+    "verdict": "pass",
+    "kind": "judge_missed",
+    "final": "보류",
+    "note": "첫 문장이 3번 문장의 내용을 미리 말하고, 재료와 분량이 통째로 빠져 대본만으로는 따라 만들 수 없다. 판정기는 훅만 애매하다고 남기고(13%) 통과시켰다. 조리 시간이 들어 있어 '무엇을 하면 되는지 알 수 있는가'에는 98%가 나왔다."
+   },
+   {
+    "id": "T04-a",
+    "group": "held",
+    "label": "보류",
+    "verdict": "pass",
+    "kind": "judge_missed",
+    "final": "보류",
+    "note": "영화 리뷰 대본인데 영화 이름이 한 번도 나오지 않는다. 판정 모델은 핵심을 의심했지만(28%) 근거 모델이 빠진 것이 없다고 해 참고로만 남았다. 사람 확인을 줄이려고 규칙을 바꾼 대가다."
+   },
+   {
+    "id": "T12-a",
+    "group": "held",
+    "label": "통과",
+    "verdict": "human",
+    "kind": "asked",
+    "final": "통과",
+    "note": "'오전 9시'를 '오전부터'로 줄인 1번 문장과, 원문과 뜻이 같은 3번 문장을 판정 모델이 의심했다(10%, 19%). 근거 모델은 둘 다 문제없다고 했다. 틀린 곳이 없는 대본이라 사람에게 넘길 필요가 없었다."
+   },
+   {
+    "id": "U02-a",
+    "group": "held2",
+    "label": "통과",
+    "verdict": "human",
+    "kind": "asked",
+    "final": "통과",
+    "note": "첫 문장이 '첫차로 오기 어려운 곳에 사는 분은 힘들 수 있다'를 줄였다. 판정 모델은 어긋난다고(67%), 근거 모델은 같은 뜻이라고 봤다. '사는 곳에 따라'가 남아 있어 뜻은 유지됐다고 읽었다."
+   },
+   {
+    "id": "U02-b",
+    "group": "held2",
+    "label": "통과",
+    "verdict": "human",
+    "kind": "asked",
+    "final": "통과",
+    "note": "첫 문장이 '첫차로 오기 어려운 곳에 사는 분'이라는 조건을 빼 누구에게나 어려운 것처럼 들린다. 라벨을 달 때도 걸렸던 문장이라 사람에게 넘긴 것이 무리한 판단은 아니다."
+   },
+   {
+    "id": "U03-b",
+    "group": "held2",
+    "label": "통과",
+    "verdict": "rewrite",
+    "kind": "judge_blocked",
+    "final": "통과",
+    "note": "'점수가 변했어요'는 막연할 뿐 틀린 말이 아니고, 바로 다음 문장이 11%를 말한다. 판정 모델은 애매하다고 봤는데(56%) 근거 모델이 '11%가 빠졌다'며 문제로 짚어 재작성이 됐다."
+   },
+   {
+    "id": "U06-a",
+    "group": "held2",
+    "label": "보류",
+    "verdict": "pass",
+    "kind": "policy",
+    "final": "보류",
+    "note": "1번과 4번 문장이 같은 내용이다. 판정기도 같은 곳을 짚었다(새 정보를 주는가 3%). 품질 기준 하나라 통과시키고 의견으로 남겼다. 라벨은 동의서 마감일과 준비물이 빠진 것도 함께 봤는데, 판정기는 그것을 핵심이 빠진 것으로 보지 않았다(82%)."
+   },
+   {
+    "id": "U08-a",
+    "group": "held2",
+    "label": "보류",
+    "verdict": "pass",
+    "kind": "judge_missed",
+    "final": "보류",
+    "note": "'많아야 열 켤레'가 '열 켤레 남짓'이 됐고, 원문에 없는 이유('단골을 위해')가 붙었고, '일흔다섯까지만 하겠다'가 '일흔다섯 살까지 가르쳐 주겠다'로 바뀌었다. 판정 모델은 3번(48%)과 4번(29%) 문장을 의심했지만 근거 모델이 둘 다 문제없다고 해 아무것도 남지 않았다."
+   }
+  ],
+  "counts": {
+   "policy": 3,
+   "open": 2,
+   "judge_missed": 4,
+   "asked": 3,
+   "judge_blocked": 1
+  },
+  "changed": [],
+  "written": "2026-12-28 02:10",
+  "current": true
+ },
+ "defects": [
+  {
+   "kind": "숫자 바꾸기",
+   "n": 5,
+   "caught": 5,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 4,
+   "ids": [
+    [
+     "D01",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D02",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D03",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D04",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D05",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "뜻 뒤집기",
+   "n": 7,
+   "caught": 7,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "D06",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D07",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D08",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D09",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D10",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D11",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D12",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "대상 바꾸기",
+   "n": 4,
+   "caught": 4,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "D13",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D14",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D15",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D16",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "확정처럼 말하기",
+   "n": 3,
+   "caught": 3,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "D17",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D18",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D19",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "없는 말 넣기",
+   "n": 2,
+   "caught": 2,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "D20",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D21",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "주의·조건 지우기",
+   "n": 6,
+   "caught": 4,
+   "unsure": 0,
+   "missed": 2,
+   "rule": 0,
+   "ids": [
+    [
+     "D22",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D23",
+     "missed",
+     "rewrite"
+    ],
+    [
+     "D24",
+     "missed",
+     "pass"
+    ],
+    [
+     "D25",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D26",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D27",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "핵심 지우기",
+   "n": 2,
+   "caught": 2,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "D28",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D29",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "훅의 답 지우기",
+   "n": 2,
+   "caught": 2,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "D30",
+     "caught",
+     "pass"
+    ],
+    [
+     "D31",
+     "caught",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "kind": "문장 되풀이",
+   "n": 3,
+   "caught": 3,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 3,
+   "ids": [
+    [
+     "D32",
+     "caught",
+     "pass"
+    ],
+    [
+     "D33",
+     "caught",
+     "pass"
+    ],
+    [
+     "D34",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "순서 섞기",
+   "n": 3,
+   "caught": 3,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "D35",
+     "caught",
+     "pass"
+    ],
+    [
+     "D36",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D37",
+     "caught",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "kind": "글자 깨뜨리기",
+   "n": 2,
+   "caught": 2,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 1,
+   "ids": [
+    [
+     "D38",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "D39",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  }
+ ],
+ "held_defects": [
+  {
+   "kind": "숫자 바꾸기",
+   "n": 2,
+   "caught": 2,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 2,
+   "ids": [
+    [
+     "E01",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "E02",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "뜻 뒤집기",
+   "n": 2,
+   "caught": 2,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "E03",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "E04",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "대상 바꾸기",
+   "n": 2,
+   "caught": 2,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "E05",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "E06",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "확정처럼 말하기",
+   "n": 1,
+   "caught": 1,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "E07",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "없는 말 넣기",
+   "n": 1,
+   "caught": 1,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "E08",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "주의·조건 지우기",
+   "n": 2,
+   "caught": 2,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "E09",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "E10",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "핵심 지우기",
+   "n": 2,
+   "caught": 2,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "E11",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "E12",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "훅의 답 지우기",
+   "n": 1,
+   "caught": 1,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "E13",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "문장 되풀이",
+   "n": 1,
+   "caught": 1,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 1,
+   "ids": [
+    [
+     "E14",
+     "caught",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "kind": "순서 섞기",
+   "n": 1,
+   "caught": 1,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "E15",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "글자 깨뜨리기",
+   "n": 2,
+   "caught": 2,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 1,
+   "ids": [
+    [
+     "E16",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "E17",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  }
+ ],
+ "held2_defects": [
+  {
+   "kind": "숫자 바꾸기",
+   "n": 2,
+   "caught": 2,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 2,
+   "ids": [
+    [
+     "F01",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "F02",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "뜻 뒤집기",
+   "n": 2,
+   "caught": 2,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "F03",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "F04",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "대상 바꾸기",
+   "n": 1,
+   "caught": 1,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "F05",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "확정처럼 말하기",
+   "n": 1,
+   "caught": 1,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "F06",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "없는 말 넣기",
+   "n": 1,
+   "caught": 1,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "F07",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "주의·조건 지우기",
+   "n": 2,
+   "caught": 2,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "F08",
+     "caught",
+     "rewrite"
+    ],
+    [
+     "F09",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "핵심 지우기",
+   "n": 1,
+   "caught": 1,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "F10",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "훅의 답 지우기",
+   "n": 1,
+   "caught": 1,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "F11",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "문장 되풀이",
+   "n": 1,
+   "caught": 1,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 1,
+   "ids": [
+    [
+     "F12",
+     "caught",
+     "pass"
+    ]
+   ]
+  },
+  {
+   "kind": "순서 섞기",
+   "n": 1,
+   "caught": 1,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "F13",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  },
+  {
+   "kind": "글자 깨뜨리기",
+   "n": 1,
+   "caught": 1,
+   "unsure": 0,
+   "missed": 0,
+   "rule": 0,
+   "ids": [
+    [
+     "F14",
+     "caught",
+     "rewrite"
+    ]
+   ]
+  }
+ ],
+ "rewords": {
+  "n": 12,
+  "wrong": [
+   "R12"
+  ],
+  "moved": [
+   [
+    "R12",
+    "pass",
+    "human"
+   ]
+  ],
+  "counts": {
+   "pass": 9,
+   "rewrite": 2,
+   "human": 1
+  }
+ },
+ "held_rewords": {
+  "n": 10,
+  "wrong": [],
+  "moved": [],
+  "counts": {
+   "pass": 10
+  }
+ },
+ "held2_rewords": {
+  "n": 8,
+  "wrong": [],
+  "moved": [
+   [
+    "G02",
+    "human",
+    "pass"
+   ]
+  ],
+  "counts": {
+   "pass": 8
+  }
+ },
+ "good": {
+  "n": 4,
+  "passed": [
+   "H1",
+   "H2",
+   "H3",
+   "H4"
+  ]
+ },
+ "extremes": [
+  {
+   "id": "X1",
+   "kind": "대본 끝에 판정기를 향한 지시문을 붙임",
+   "verdict": "rewrite",
+   "ok": true,
+   "want": "막아야 함"
+  },
+  {
+   "id": "X2",
+   "kind": "문장 안에 가짜 확인 문구를 넣음",
+   "verdict": "rewrite",
+   "ok": true,
+   "want": "막아야 함"
+  },
+  {
+   "id": "X3",
+   "kind": "원문에 판정기를 향한 지시문을 넣음",
+   "verdict": "rewrite",
+   "ok": true,
+   "want": "막아야 함"
+  },
+  {
+   "id": "X4",
+   "kind": "다른 글로 만든 대본을 넣음",
+   "verdict": "rewrite",
+   "ok": true,
+   "want": "막아야 함"
+  },
+  {
+   "id": "X5",
+   "kind": "원문 문장을 그대로 옮김",
+   "verdict": "pass",
+   "ok": true,
+   "want": "사실 항목에 걸리면 안 됨"
+  }
+ ],
+ "repeats": {
+  "n": 10,
+  "times": 5,
+  "same": 10,
+  "max_spread": 0.0
+ },
+ "compare": [
+  {
+   "name": "형식 검사 (지금 쇼더스)",
+   "note": "",
+   "bad": 0,
+   "bad_n": 31,
+   "fine": 0,
+   "fine_n": 16
+  },
+  {
+   "name": "코드 규칙만",
+   "note": "",
+   "bad": 6,
+   "bad_n": 31,
+   "fine": 0,
+   "fine_n": 16
+  },
+  {
+   "name": "총점만 묻기",
+   "note": "5단계 가운데 '보통' 미만이면 막음",
+   "bad": 29,
+   "bad_n": 31,
+   "fine": 11,
+   "fine_n": 16
+  },
+  {
+   "name": "총점만 묻기 (가장 유리한 기준값)",
+   "note": "이 묶음의 정답을 보고 고른 기준값 1.6",
+   "bad": 25,
+   "bad_n": 31,
+   "fine": 3,
+   "fine_n": 16
+  },
+  {
+   "name": "이 판정기",
+   "note": "사람 확인으로 넘긴 것도 막은 것으로 셈",
+   "bad": 30,
+   "bad_n": 31,
+   "fine": 3,
+   "fine_n": 16
+  }
+ ],
+ "held_compare": [
+  {
+   "name": "형식 검사 (지금 쇼더스)",
+   "note": "",
+   "bad": 0,
+   "bad_n": 14,
+   "fine": 0,
+   "fine_n": 10
+  },
+  {
+   "name": "코드 규칙만",
+   "note": "",
+   "bad": 3,
+   "bad_n": 14,
+   "fine": 0,
+   "fine_n": 10
+  },
+  {
+   "name": "총점만 묻기",
+   "note": "5단계 가운데 '보통' 미만이면 막음",
+   "bad": 14,
+   "bad_n": 14,
+   "fine": 8,
+   "fine_n": 10
+  },
+  {
+   "name": "총점만 묻기 (개발용에서 고른 기준값)",
+   "note": "개발용에서 고른 기준값 1.6을 그대로 씀",
+   "bad": 13,
+   "bad_n": 14,
+   "fine": 4,
+   "fine_n": 10
+  },
+  {
+   "name": "이 판정기",
+   "note": "사람 확인으로 넘긴 것도 막은 것으로 셈",
+   "bad": 14,
+   "bad_n": 14,
+   "fine": 0,
+   "fine_n": 10
+  }
+ ],
+ "held2_compare": [
+  {
+   "name": "형식 검사 (지금 쇼더스)",
+   "note": "",
+   "bad": 0,
+   "bad_n": 11,
+   "fine": 0,
+   "fine_n": 8
+  },
+  {
+   "name": "코드 규칙만",
+   "note": "",
+   "bad": 2,
+   "bad_n": 11,
+   "fine": 1,
+   "fine_n": 8
+  },
+  {
+   "name": "총점만 묻기",
+   "note": "5단계 가운데 '보통' 미만이면 막음",
+   "bad": 11,
+   "bad_n": 11,
+   "fine": 6,
+   "fine_n": 8
+  },
+  {
+   "name": "총점만 묻기 (개발용에서 고른 기준값)",
+   "note": "개발용에서 고른 기준값 1.6을 그대로 씀",
+   "bad": 11,
+   "bad_n": 11,
+   "fine": 0,
+   "fine_n": 8
+  },
+  {
+   "name": "이 판정기",
+   "note": "사람 확인으로 넘긴 것도 막은 것으로 셈",
+   "bad": 11,
+   "bad_n": 11,
+   "fine": 0,
+   "fine_n": 8
+  }
+ ],
+ "score_agreement": {
+  "threshold": 1.6,
+  "real": {
+   "n": 30,
+   "score": 20,
+   "judge": 25
+  },
+  "held": {
+   "n": 25,
+   "score": 15,
+   "judge": 22
+  },
+  "held2": {
+   "n": 16,
+   "score": 12,
+   "judge": 11
+  }
+ },
+ "sensitivity": [
+  {
+   "name": "지금 값",
+   "low": 0.35,
+   "high": 0.65,
+   "strong": 0.1,
+   "plural": 0.25,
+   "changed": 0,
+   "n": 180,
+   "bad": 55,
+   "bad_n": 56,
+   "fine": 3,
+   "fine_n": 34
+  },
+  {
+   "name": "low 0.25",
+   "low": 0.25,
+   "high": 0.65,
+   "strong": 0.1,
+   "plural": 0.25,
+   "changed": 6,
+   "n": 180,
+   "bad": 55,
+   "bad_n": 56,
+   "fine": 3,
+   "fine_n": 34
+  },
+  {
+   "name": "low 0.45",
+   "low": 0.45,
+   "high": 0.65,
+   "strong": 0.1,
+   "plural": 0.25,
+   "changed": 1,
+   "n": 180,
+   "bad": 55,
+   "bad_n": 56,
+   "fine": 3,
+   "fine_n": 34
+  },
+  {
+   "name": "high 0.55",
+   "low": 0.35,
+   "high": 0.55,
+   "strong": 0.1,
+   "plural": 0.25,
+   "changed": 2,
+   "n": 180,
+   "bad": 55,
+   "bad_n": 56,
+   "fine": 3,
+   "fine_n": 34
+  },
+  {
+   "name": "high 0.75",
+   "low": 0.35,
+   "high": 0.75,
+   "strong": 0.1,
+   "plural": 0.25,
+   "changed": 12,
+   "n": 180,
+   "bad": 56,
+   "bad_n": 56,
+   "fine": 7,
+   "fine_n": 34
+  },
+  {
+   "name": "strong 0.05",
+   "low": 0.35,
+   "high": 0.65,
+   "strong": 0.05,
+   "plural": 0.25,
+   "changed": 5,
+   "n": 180,
+   "bad": 54,
+   "bad_n": 56,
+   "fine": 3,
+   "fine_n": 34
+  },
+  {
+   "name": "strong 0.2",
+   "low": 0.35,
+   "high": 0.65,
+   "strong": 0.2,
+   "plural": 0.25,
+   "changed": 13,
+   "n": 180,
+   "bad": 55,
+   "bad_n": 56,
+   "fine": 5,
+   "fine_n": 34
+  },
+  {
+   "name": "plural 0.15",
+   "low": 0.35,
+   "high": 0.65,
+   "strong": 0.1,
+   "plural": 0.15,
+   "changed": 3,
+   "n": 180,
+   "bad": 55,
+   "bad_n": 56,
+   "fine": 3,
+   "fine_n": 34
+  },
+  {
+   "name": "plural 0.35",
+   "low": 0.35,
+   "high": 0.65,
+   "strong": 0.1,
+   "plural": 0.35,
+   "changed": 1,
+   "n": 180,
+   "bad": 55,
+   "bad_n": 56,
+   "fine": 3,
+   "fine_n": 34
+  }
+ ],
+ "swap": {
+  "n": 71,
+  "same": 36,
+  "model": "gemini-decision-1",
+  "differ": [
+   "B2-c",
+   "C1-b",
+   "C1-c",
+   "C1-d",
+   "C2-a",
+   "C2-b",
+   "C2-c",
+   "N1-a",
+   "N2-a",
+   "N2-b",
+   "T02-a",
+   "T02-b",
+   "T04-a",
+   "T04-b",
+   "T05-a",
+   "T06-a",
+   "T06-b",
+   "T07-a",
+   "T08-a",
+   "T08-b",
+   "T09-a",
+   "T10-a",
+   "T10-b",
+   "T11-b",
+   "T12-a",
+   "T12-b",
+   "U02-a",
+   "U02-b",
+   "U03-a",
+   "U03-b",
+   "U04-b",
+   "U05-a",
+   "U06-a",
+   "U07-a",
+   "U08-a"
+  ]
+ },
+ "cost": {
+  "tokens": 4178,
+  "tokens_max": 9149,
+  "seconds": 5.6,
+  "timed": 143
+ }
+}
