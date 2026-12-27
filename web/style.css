@@ -134,7 +134,7 @@ main { min-width: 0; outline: 0; }
 .waiting .primary { margin-top: 18px; }
 
 /* 판정 결과: 대본은 명조로, 고칠 곳은 오른쪽 여백에 */
-.res { max-width: 1044px; margin: 0 auto; padding: 48px 32px 72px; display: flex; flex-direction: column; gap: 28px; }
+.res { max-width: 1064px; margin: 0 auto; padding: 48px 32px 72px; display: flex; flex-direction: column; gap: 28px; }
 .crumb { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 14px; color: var(--soft); }
 .crumb .id { color: var(--ink); font-weight: 700; white-space: nowrap; }
 .crumb .src { flex: 1 1 14em; min-width: 0; }
@@ -169,7 +169,7 @@ main { min-width: 0; outline: 0; }
 .say mark.unsure.on { background: var(--amber-tint); }
 .clean { color: var(--soft); padding-left: 28px; }
 
-.notes { flex: 0 0 300px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.notes { flex: 0 0 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .note {
   display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 12px; border: 1px solid transparent; border-radius: 12px;
   background: var(--face); font-size: 14px; line-height: 1.65; cursor: pointer;
@@ -182,7 +182,7 @@ main { min-width: 0; outline: 0; }
 .note.unsure .flag b, .flag .q { color: var(--amber); }
 .cite, .fix { color: var(--mid); }
 .cite q { color: var(--ink); font-weight: 600; }
-.acts { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.acts { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .acts .text { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; }
 .whole { display: flex; flex-direction: column; gap: 10px; }
 .whole .note { background: var(--red-tint); font-size: 15px; padding: 16px 18px 14px; }
