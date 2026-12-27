@@ -181,7 +181,7 @@ main { min-width: 0; outline: 0; }
 .flag .by { font-weight: 400; color: var(--soft); }
 .note.unsure .flag b, .flag .q { color: var(--amber); }
 .cite, .fix { color: var(--mid); }
-.cite q { color: var(--ink); font-weight: 600; }
+.cite q { color: var(--ink); font-weight: 500; }
 .acts { display: flex; flex-wrap: wrap; gap: 0 16px; }
 .acts .text { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; }
 .whole { display: flex; flex-direction: column; gap: 10px; }
@@ -211,7 +211,7 @@ main { min-width: 0; outline: 0; }
 .source .tag { color: var(--soft); font-size: 13px; }
 .source .body { margin-top: 12px; max-width: 46em; }
 .source .body p { font-size: 15px; line-height: 1.8; color: var(--mid); margin-bottom: 12px; white-space: pre-line; }
-.source mark { background: var(--red-tint); color: var(--ink); font-weight: 700; cursor: pointer; padding: 2px 0; }
+.source mark { background: var(--red-tint); color: var(--ink); font-weight: 600; cursor: pointer; padding: 2px 0; }
 .source mark.unsure { background: var(--amber-tint); }
 .source mark.on { box-shadow: 0 2px 0 var(--red); }
 .source mark.unsure.on { box-shadow: 0 2px 0 var(--amber-dot); }
