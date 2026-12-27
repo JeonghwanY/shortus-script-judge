@@ -4,21 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>대본 판정기</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 9h22M5 16h14' stroke='%23000' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M5 24c4-3 7 3 11 0s7 3 11 0' fill='none' stroke='%23cf141a' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="description" content="쇼더스가 만든 쇼츠 대본을 원문과 견줘, 사실이 바뀌었거나 핵심이 빠진 문장을 찾아 줍니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 9h22M5 16h14' stroke='%231C1E21' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M5 24c4-3 7 3 11 0s7 3 11 0' fill='none' stroke='%23E03A2D' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <a class="name" href="#/judge">대본 판정기</a>
-  <nav class="tabs" aria-label="화면">
-    <a href="#/judge" data-view="judge">판정</a>
-    <a href="#/label" data-view="label">라벨</a>
-    <a href="#/criteria" data-view="criteria">기준</a>
-    <a href="#/proof" data-view="proof">검증</a>
-  </nav>
-  <p class="build" id="build"></p>
-</header>
-<main id="main" tabindex="-1"><p class="wait">불러오는 중입니다.</p></main>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<div class="shell">
+  <aside class="side" id="side" aria-label="메뉴">
+    <div class="side-top">
+      <a class="brand" href="#/new" data-new>
+        <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9h22M5 16h14" fill="none" stroke="#1C1E21" stroke-width="3.2" stroke-linecap="round"/><path d="M5 24c4-3 7 3 11 0s7 3 11 0" fill="none" stroke="#E03A2D" stroke-width="3.2" stroke-linecap="round"/></svg>
+        대본 판정기
+      </a>
+      <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="side-body">메뉴</button>
+    </div>
+    <div class="side-body" id="side-body">
+      <a class="new" href="#/new" data-new>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        새 대본 판정
+      </a>
+      <nav id="side-list" aria-label="대본"></nav>
+      <nav class="side-foot" aria-label="더 보기">
+        <a href="#/criteria" data-view="criteria">판정 기준</a>
+        <a href="#/proof" data-view="proof">검증 결과</a>
+        <a class="ext" href="https://github.com/JeonghwanY/shortus-script-judge" target="_blank" rel="noopener">문서와 GitHub</a>
+        <p class="build" id="build"></p>
+      </nav>
+    </div>
+  </aside>
+  <main id="main" tabindex="-1"><p class="wait">불러오는 중입니다.</p></main>
+</div>
 <script src="app.js"></script>
 </body>
 </html>

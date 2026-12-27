@@ -1,13 +1,14 @@
 "use strict";
 /* 화면. 서버가 준 자료(D)를 그리기만 한다. 판정 로직은 여기에 없다.
 
-   #/judge/<묶음>/<id>  저장된 대본과 판정      #/new       새 대본 판정
-   #/label/<id>         판정을 가리고 라벨 달기  #/criteria  기준    #/proof  검증 */
+   #/new                새 대본 판정(첫 화면)    #/run/<n>            방금 판정한 대본
+   #/scripts/<묶음>      모은 대본 목록           #/judge/<묶음>/<id>  저장된 대본과 판정
+   #/label/<id>         판정을 가리고 라벨 달기  #/criteria  기준     #/proof  검증 */
 
 const $ = (s, el = document) => el.querySelector(s);
 const main = $("#main");
 const WORD = { pass: "통과", rewrite: "재작성", human: "사람 확인" };
-const GLYPH = { ok: "○", fail: "✕", unsure: "?", hint: "○" };
+const GLYPH = { ok: "✓", fail: "✕", unsure: "?", hint: "✓" };
 const STATE = { ok: "괜찮음", fail: "문제", unsure: "판단이 갈림", hint: "괜찮음(참고 있음)" };
 const FLAG = {
   fact: "원문과 다름", condition: "단서나 주의가 빠짐", sound: "말이 안 됨", core: "핵심이 빠짐",
@@ -15,9 +16,19 @@ const FLAG = {
 };
 const REASONS = ["사실이 다름", "단서를 뗌", "말이 안 됨", "핵심이 빠짐", "훅", "흐름", "같은 말 반복", "그 밖"];
 const SEC_PER_CHAR = 1 / 7;
+const ROLE = /^\s*\((훅|포인트|통계|인용|행동 유도)\)\s*/; // 쇼더스가 문장 앞에 붙이는 역할 표시
+const SHORTUS = ["real", "held", "held2"]; // 쇼더스에서 직접 만든 대본 묶음
+/* 왼쪽 목록과 첫 화면 예시에 올리는 대본. 판정 표시는 저장된 결과에서 읽는다 */
+const FEATURED = [["B2-a", "세탁기 통세척 후기"], ["B1-a", "해솔항 여행기"], ["N1-a", "심야 자율주행 버스 기사"], ["U02-b", "빵집 채용 공고"], ["C2-a", "중고 노트북 후기"], ["T02-a", "전자레인지 계란찜"]];
+const EXAMPLES = [["뜻이 뒤집힌 대본", "B2-a"], ["금액이 바뀐 대본", "B1-a"], ["문제없는 대본", "N1-a"], ["판단이 갈리는 대본", "U02-b"]];
+const SVG = (d, w = 2) => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const ICON = {
+  rewrite: SVG("M2 9c2-3 4 3 6 0s4 3 6 0"), pass: SVG("M3 8.5l3.2 3.2L13 4.5"), check: SVG("M3 8.5l3.2 3.2L13 4.5", 1.8),
+  human: SVG("M2 9h1.5M5.5 9H7M9 9h1.5M12.5 9H14", 2.2), none: SVG("M6 8h4", 2.2),
+};
 
 let D = null;
-const ui = { group: null, filter: "all", rail: null, railKey: "", labelTodo: true, draft: null, job: null };
+const ui = { filter: "all", draft: null, job: null, runs: [], seq: 0, waiting: 0, side: { view: "new", cur: null } };
 
 function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
@@ -31,10 +42,16 @@ function h(tag, props = {}, ...kids) {
   el.append(...kids.flat(3).filter((k) => k != null && k !== false));
   return el;
 }
+/* 판정 표시: 물결(재작성), 체크(통과), 점선(사람 확인). 그림은 위에 적어 둔 것만 쓴다 */
+function icon(name, label) {
+  const el = h("span", { class: `ic ${name}`, role: label ? "img" : null, "aria-label": label || null, "aria-hidden": label ? null : "true" });
+  el.innerHTML = ICON[name] || ICON.none;
+  return el;
+}
+const vmark = (v) => icon(v || "none", WORD[v] || "판정 전");
 const pct = (p) => (p == null ? "" : `${Math.round(p * 100)}%`);
 const link = (group, id) => `#/judge/${group}/${encodeURIComponent(id)}`;
 const secondsOf = (s) => s.sec || Math.round(s.text.length * SEC_PER_CHAR * 10) / 10;
-const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 const nth = (list) => list.map((n) => `${n}번`).join(", ");
 
 /* 띄어쓰기와 문장부호를 빼고 구절을 찾아 원래 글에서의 위치를 돌려준다 */
@@ -76,26 +93,47 @@ function prepare(data) {
   D.adjudication = D.adjudication && D.adjudication.cases ? D.adjudication : { cases: {}, kinds: {} };
   D.index = {};
   for (const g of D.groups) for (const c of g.cases) D.index[c.id] = { g, c, r: g.results[c.id] || null };
-  if (!ui.group || !D.groups.some((g) => g.key === ui.group)) ui.group = D.groups[0].key;
-  ui.rail = null;
+  D.shortus = D.groups.filter((g) => SHORTUS.includes(g.key));
+  D.total = D.shortus.reduce((a, g) => a + g.cases.length, 0);
   $("#build").textContent = `판정기 ${D.version}`;
   $("#build").title = "질문, 기준값, 규칙이 바뀌면 이 값도 바뀝니다. 시험 결과마다 함께 저장합니다.";
 }
 
 /* ---------- 길 찾기 ---------- */
 function route() {
-  const [, view = "judge", a, b] = location.hash.split("/").map(decodeURIComponent);
-  document.querySelectorAll(".tabs a").forEach((t) => t.toggleAttribute("aria-current", t.dataset.view === (view === "new" ? "judge" : view)));
+  let view, a, b;
+  try { [, view = "new", a, b] = location.hash.split("/").map(decodeURIComponent); } catch (e) { view = "new"; }
+  if (view === "judge" && !b) view = "scripts"; // 대본 번호가 없으면 목록
+  if (!["new", "run", "scripts", "judge", "label", "criteria", "proof"].includes(view)) view = "new";
   document.body.dataset.view = view;
-  if (view === "new") drawNew();
+  $("#side").classList.remove("open");
+  $("#menu-btn").setAttribute("aria-expanded", "false");
+  ui.side = { view, cur: view === "judge" ? b : view === "run" ? Number(a) : view === "scripts" ? a || "" : null };
+  if (view === "run") drawRun(Number(a));
+  else if (view === "scripts") drawScripts(a);
+  else if (view === "judge") drawJudge(a, b);
   else if (view === "label") drawLabel(a);
   else if (view === "criteria") drawCriteria();
   else if (view === "proof") drawProof();
-  else drawJudge(a, b);
+  else drawNew();
+  drawSide();
 }
-addEventListener("hashchange", () => { route(); if (!location.hash.startsWith("#/judge/")) scrollTo(0, 0); });
+addEventListener("hashchange", () => { route(); scrollTo(0, 0); });
 
-/* ---------- 판정: 목록 ---------- */
+/* 왼쪽 목록: 방금 판정한 대본이 위에 쌓이고, 그 아래에 쇼더스에서 모은 대본 몇 편 */
+function drawSide() {
+  const { view, cur } = ui.side;
+  const item = (href, v, name, on) => h("a", { class: "side-item", href, title: name, "aria-current": on ? "page" : null }, vmark(v), h("span", { class: "t" }, name));
+  const kids = [];
+  if (ui.runs.length) kids.push(h("p", { class: "cap" }, "방금 판정한 대본"), ui.runs.map((x) => item(`#/run/${x.n}`, x.r.verdict, x.name, view === "run" && x.n === cur)));
+  kids.push(h("p", { class: "cap" }, "쇼더스에서 모은 대본"),
+    FEATURED.filter(([id]) => D.index[id]).map(([id, name]) => item(link(D.index[id].g.key, id), (D.index[id].r || {}).verdict, name, view === "judge" && id === cur)),
+    h("a", { class: "more", href: "#/scripts", "aria-current": view === "scripts" && (!cur || SHORTUS.includes(cur)) ? "page" : null }, `${D.total}편 모두 보기`));
+  $("#side-list").replaceChildren(...kids.flat(3));
+  document.querySelectorAll(".side-foot a[data-view]").forEach((t) => (t.dataset.view === view ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current")));
+}
+
+/* ---------- 모은 대본: 목록 ---------- */
 function disagrees(id) {
   const r = D.index[id].r;
   const say = (D.labels[id] || D.first_pass[id] || {}).label;
@@ -110,70 +148,67 @@ function passes(c, g, filter) {
   return r && r.verdict === filter;
 }
 
-function blurb(c, g) {
+function blurb(c) {
   if (c.base && c.kind) return c.changed && c.changed.length ? `${c.base}의 ${nth(c.changed)} 문장` : `${c.base}에서 문장을 빼거나 섞음`;
   if (c.base) return `${c.base}의 ${nth(c.changed)} 문장을 다르게 씀`;
   if (c.kind) return c.kind;
   return c.sections[0].text;
 }
 
-function rail(g, current) {
-  const key = `${g.key}|${ui.filter}`;
-  if (ui.rail && ui.railKey === key) {
-    ui.rail.querySelectorAll(".item").forEach((a) => a.toggleAttribute("aria-current", a.dataset.id === current.id));
-    return ui.rail;
-  }
-  const count = (f) => g.cases.filter((c) => passes(c, g, f)).length;
+function drawScripts(key) {
+  const one = D.groups.find((g) => g.key === key) || null;
+  const all = (one ? [one] : D.shortus).flatMap((g) => g.cases.map((c) => ({ g, c })));
+  const count = (f) => all.filter((x) => passes(x.c, x.g, f)).length;
   const filters = [["all", "전체"], ["pass", "통과"], ["rewrite", "재작성"], ["human", "사람 확인"]];
-  if (g.cases.some((c) => D.labels[c.id] || D.first_pass[c.id])) filters.push(["differ", "라벨과 다름"]);
+  if (all.some((x) => D.labels[x.c.id] || D.first_pass[x.c.id])) filters.push(["differ", "라벨과 다름"]);
   if (count("none")) filters.push(["none", "판정 전"]);
+  if (!filters.some(([f]) => f === ui.filter)) ui.filter = "all";
 
-  const list = h("div", { class: "list" });
+  const list = h("div", { class: "rows" });
   let last = null;
-  for (const c of g.cases.filter((x) => passes(x, g, ui.filter))) {
-    const head = c.base && c.kind ? c.kind : (D.sources[c.source] || {}).title || "";
-    if (head !== last) { list.append(h("h3", {}, head)); last = head; }
+  for (const { g, c } of all.filter((x) => passes(x.c, x.g, ui.filter))) {
+    const src = D.sources[c.source] || {};
+    const test = c.base && c.kind;
+    const head = test ? c.kind : src.title || "";
+    if (head !== last) { list.append(h("h2", {}, head, !test && src.genre ? h("small", {}, src.genre) : null)); last = head; }
     const r = g.results[c.id];
-    list.append(h("a", { class: "item", href: link(g.key, c.id), "data-id": c.id, "aria-current": c.id === current.id ? "true" : null },
-      h("span", { class: "id" }, c.id),
-      h("span", { class: `v ${r ? r.verdict : "none"}` }, r ? WORD[r.verdict] : "판정 전"),
-      h("span", { class: "sum" }, blurb(c, g))));
+    list.append(h("a", { class: "row", href: link(g.key, c.id) }, vmark(r && r.verdict), h("span", { class: "id" }, c.id), h("span", { class: "sum" }, blurb(c)),
+      disagrees(c.id) ? h("span", { class: "tag" }, "라벨과 다름") : null));
   }
   if (!list.children.length) list.append(h("p", { class: "empty" }, "여기에 해당하는 대본이 없습니다."));
 
-  ui.railKey = key;
-  ui.rail = h("aside", { class: "rail", "aria-label": "대본 목록" }, h("div", { class: "rail-top" },
-    h("a", { class: "primary", href: "#/new" }, "새 대본 판정"),
-    h("label", { class: "pick" }, h("span", { class: "sr" }, "대본 묶음"),
-      h("select", { onchange: (e) => { ui.filter = "all"; location.hash = `#/judge/${e.target.value}`; } },
-        D.groups.map((x) => h("option", { value: x.key, selected: x.key === g.key }, `${x.name} ${x.cases.length}편`)))),
-    h("div", { class: "filter", role: "group", "aria-label": "판정으로 거르기" },
-      filters.map(([f, name]) => h("button", { type: "button", "aria-pressed": String(ui.filter === f), onclick: () => { ui.filter = f; ui.rail = null; drawJudge(g.key); } },
-        name, h("span", { class: "num" }, String(count(f)))))),
-    h("button", { type: "button", class: "text list-toggle", "aria-expanded": "false", onclick: (e) => { const open = ui.rail.classList.toggle("open"); e.target.setAttribute("aria-expanded", String(open)); e.target.textContent = open ? "목록 접기" : "목록 펼치기"; } }, "목록 펼치기")),
-    list);
-  return ui.rail;
+  const made = !one || SHORTUS.includes(one.key);
+  main.replaceChildren(h("div", { class: "listing" },
+    h("h1", {}, one ? `${one.name} ${one.cases.length}편` : `쇼더스에서 모은 대본 ${D.total}편`),
+    h("p", { class: "lead" }, made ? "직접 쓴 원문을 쇼더스에 넣어 받은 대본과, 미리 돌려 저장해 둔 판정입니다. 대본을 누르면 어느 문장이 왜 걸렸는지 나옵니다."
+      : "판정기를 시험하려고 손으로 만든 대본입니다. 무엇을 바꿨는지는 대본마다 적어 두었습니다."),
+    h("div", { class: "tools" },
+      h("label", { class: "pick" }, h("span", { class: "sr" }, "대본 묶음"),
+        h("select", { onchange: (e) => { ui.filter = "all"; location.hash = e.target.value ? `#/scripts/${e.target.value}` : "#/scripts"; } },
+          h("option", { value: "" }, `쇼더스에서 모은 대본 ${D.total}편`),
+          D.groups.map((x) => h("option", { value: x.key }, `${x.name} ${x.cases.length}편`)))),
+      h("div", { class: "filter", role: "group", "aria-label": "판정으로 거르기" },
+        filters.map(([f, name]) => h("button", { type: "button", "aria-pressed": String(ui.filter === f), onclick: () => { ui.filter = f; drawScripts(key); } },
+          name, h("span", { class: "num" }, String(count(f))))))),
+    D.writable && made ? h("p", { class: "hint" }, h("a", { href: "#/label" }, "판정을 가린 채 직접 라벨 달기")) : null,
+    list));
+  $(".pick select").value = one ? one.key : "";
 }
 
 function drawJudge(groupKey, id) {
-  const g = D.groups.find((x) => x.key === groupKey) || D.groups.find((x) => x.key === ui.group) || D.groups[0];
-  if (g.key !== ui.group) { ui.group = g.key; ui.rail = null; }
+  let g = D.groups.find((x) => x.key === groupKey), c = g && g.cases.find((x) => x.id === id);
+  if (!c && D.index[id]) ({ g, c } = D.index[id]);
+  if (!c) { location.replace("#/scripts"); return; }
   const shown = g.cases.filter((x) => passes(x, g, ui.filter));
-  const c = g.cases.find((x) => x.id === id) || shown[0] || g.cases[0];
   const order = shown.some((x) => x.id === c.id) ? shown : g.cases;
   const at = order.findIndex((x) => x.id === c.id);
-  const side = rail(g, c);
-  const view = sheet({
+  main.replaceChildren(sheet({
     c, g, r: g.results[c.id] || null, source: D.sources[c.source],
     prev: order[at - 1] && link(g.key, order[at - 1].id), next: order[at + 1] && link(g.key, order[at + 1].id),
-  });
-  main.replaceChildren(h("div", { class: "work" }, side, view));
-  const cur = side.querySelector(".item[aria-current]");
-  if (cur && id) cur.scrollIntoView({ block: "nearest" });
-  scrollTo(0, 0);
+  }));
 }
 
-/* ---------- 판정: 대본 한 편 ---------- */
+/* ---------- 대본 한 편 ---------- */
 function optionText(o) {
   if (!o) return "";
   const parts = [];
@@ -181,25 +216,25 @@ function optionText(o) {
   else if (o.format) parts.push(`형식 ${o.format}`);
   if (o.target_seconds) parts.push(`목표 ${o.target_seconds}초`);
   if (o.hook) parts.push(`시선 끌기 ${o.hook}`);
-  return parts.join(" · ");
+  return parts.join(", ");
 }
 
-function strip(r) {
-  const cell = (row) => h("li", { class: row.state === "hint" ? "noted" : row.state, title: `${row.name}: ${STATE[row.state]}` },
-    h("span", { class: "g", "aria-hidden": "true" }, GLYPH[row.state]), row.name, h("span", { class: "sr" }, ` ${STATE[row.state]}`));
-  const must = r.criteria.filter((x) => x.level === "필수"), quality = r.criteria.filter((x) => x.level === "품질");
-  return h("div", { class: "strip" },
-    h("ul", { "aria-label": "필수 기준" }, h("li", { class: "cap" }, "필수"), must.map(cell)),
-    h("ul", { "aria-label": "품질 기준" }, h("li", { class: "cap" }, "품질"), quality.map(cell)));
+function criteriaSummary(rows) {
+  const bad = rows.filter((x) => x.state === "fail").length, mid = rows.filter((x) => x.state === "unsure").length;
+  if (!bad && !mid) return `${rows.length}가지 모두 괜찮음`;
+  return [bad ? `문제 ${bad}가지` : "", mid ? `판단이 갈림 ${mid}가지` : ""].filter(Boolean).join(", ");
 }
 
+/* 판정 전에 달아 둔 라벨과 견준다. 어긋나면 펼쳐 둔다 */
 function others(c, r) {
   const rows = [];
+  let differs = false;
   const add = (who, hint, x) => {
-    const differs = r && (x.label === "통과") !== (r.verdict === "pass");
-    rows.push(h("div", { class: differs ? "differ" : null },
+    const d = Boolean(r) && (x.label === "통과") !== (r.verdict === "pass");
+    differs = differs || d;
+    rows.push(h("div", {},
       h("dt", {}, who, hint ? h("small", {}, hint) : null),
-      h("dd", {}, h("b", {}, x.label), x.problem ? ` ${x.problem}.` : "", x.reason ? ` ${x.reason}` : "", differs ? h("em", {}, "판정과 다릅니다") : null)));
+      h("dd", {}, h("b", {}, x.label), x.problem ? ` ${x.problem}.` : "", x.reason ? ` ${x.reason}` : "", d ? h("em", {}, "판정과 다릅니다") : null)));
   };
   if (D.labels[c.id]) add("사람 라벨", "판정 결과를 가린 화면에서 직접 달았습니다", D.labels[c.id]);
   if (D.first_pass[c.id]) add("Claude 라벨", "판정기에 넣기 전에 Claude가 원문과 대조해 달았습니다", D.first_pass[c.id]);
@@ -208,7 +243,10 @@ function others(c, r) {
     rows.push(h("div", {}, h("dt", {}, "다시 읽어 보니", h("small", {}, "판정과 라벨이 어긋나 Claude가 다시 읽고 적었습니다")),
       h("dd", {}, h("b", {}, D.adjudication.kinds[again.kind] || ""), ` ${again.note}`)));
   }
-  return rows.length ? h("dl", { class: "others" }, rows) : null;
+  if (!rows.length) return null;
+  return h("details", { class: "fold", open: differs },
+    h("summary", {}, "라벨과 견주기", h("span", { class: differs ? "state differ" : "state" }, !r ? "" : differs ? "판정과 다릅니다" : "판정과 같습니다")),
+    h("dl", { class: "others in" }, rows));
 }
 
 function testInfo(c, r) {
@@ -232,74 +270,86 @@ function testInfo(c, r) {
 function sheet({ c, g, r, source, prev, next, fresh, edited }) {
   const finds = r ? r.findings.filter((f) => f.state === "fail" || f.state === "unsure") : [];
   const hints = r ? r.findings.filter((f) => f.state === "hint") : [];
-  const head = h("header", { class: "case-head" },
+  const v = r ? r.verdict : "none";
+
+  const head = h("header", {},
     h("div", { class: "crumb" },
+      g ? h("a", { href: `#/scripts/${g.key}` }, g.name) : h("span", {}, "방금 판정한 대본"),
       c.id ? h("span", { class: "id" }, c.id) : null,
-      h("span", { class: "src" }, source.title || "제목 없는 원문"),
-      h("span", { class: "opt" }, optionText(c.option)),
+      h("span", { class: "src" }, source.title || ""),
       prev || next ? h("nav", { "aria-label": "앞뒤 대본" },
         prev ? h("a", { href: prev, title: "이전 대본 (←)" }, "이전") : h("span", {}, "이전"),
         next ? h("a", { href: next, title: "다음 대본 (→)" }, "다음") : h("span", {}, "다음")) : null),
-    r ? h("div", { class: "verdict-row" }, h("strong", { class: `verdict ${r.verdict}` }, WORD[r.verdict]), h("p", { class: "headline" }, r.headline || ""))
-      : h("div", { class: "verdict-row" }, h("strong", { class: "verdict none" }, "판정 전"), h("p", { class: "headline" }, "아직 판정하지 않은 대본입니다.")),
-    r && r.criteria ? strip(r) : null);
+    h("h1", { class: `verdict ${v}` }, v === "pass" ? icon("check") : null, h("span", {}, r ? WORD[v] : "판정 전")),
+    h("p", { class: "headline" }, r ? r.headline || "" : "아직 판정하지 않은 대본입니다."));
 
-  const paper = h("section", { class: "paper", "aria-label": "대본" });
-  const info = g ? testInfo(c, r) : null;
-  if (info) paper.append(info);
-  if (r && r.note) paper.append(h("p", { class: "alert" }, r.note));
-  if (r && r.rules_only) paper.append(h("p", { class: "alert" }, "모델을 부르지 못해 코드 규칙만 본 결과입니다."));
-
-  const base = c.base && D.index[c.base] ? D.index[c.base].c : null;
-  let t = 0;
-  const lines = h("ol", { class: "lines" });
-  c.sections.forEach((s, i) => {
-    const n = i + 1, mine = finds.filter((f) => f.section === n);
-    const spots = mine.map((f) => ({ f, range: locate(s.text, f.quote) })).filter((x) => x.range)
-      .map(({ f, range }) => ({ range, id: f.id, cls: f.state }));
-    const was = edited && edited.has(i);
-    const cell = h("div", { class: "cell" }, h("p", { class: "say" }, was ? s.text : marked(s.text, spots)));
-    if (was) cell.append(h("p", { class: "hint" }, "고친 문장입니다. 다시 판정해 확인하세요."));
-    else mine.forEach((f) => cell.append(note(f, c, i, fresh)));
-    const changed = c.changed && c.changed.includes(n);
-    if (changed && base && base.sections[i]) cell.append(h("p", { class: "hint" }, `바꾸기 전: ${base.sections[i].text}`));
-    const worst = mine.some((f) => f.state === "fail") ? "fail" : mine.length ? "unsure" : "";
-    lines.append(h("li", { class: `line ${worst}`, id: `s${n}` },
-      h("div", { class: "gutter num" }, h("b", {}, String(n)), h("span", {}, s.role || ""), h("span", {}, clock(t)), changed ? h("span", { class: "tag" }, "바꾼 문장") : null),
-      cell));
-    t += secondsOf(s);
-  });
-  paper.append(lines);
-
-  const whole = finds.filter((f) => !f.section);
-  if (whole.length) paper.append(h("section", { class: "whole" }, h("h3", {}, "대본 전체"), whole.map((f) => note(f, c, null, fresh))));
-  if (r && !finds.length) paper.append(h("p", { class: "clean" }, "표시할 곳이 없습니다."));
-  if (hints.length) paper.append(h("section", { class: "whole hints" }, h("h3", {}, "참고"),
-    h("p", { class: "hint" }, "판정 모델은 문제일 수 있다고 봤지만 원문에서 근거를 찾지 못한 항목입니다. 판정에는 넣지 않았습니다."),
-    hints.map((f) => h("div", { class: "note hint-note" },
-      h("p", { class: "flag" }, h("b", {}, D.criteria[f.criterion].name), h("span", { class: "by num" }, `판정 모델이 문제없다고 본 확률 ${pct(f.p)}`)),
-      h("p", { class: "why" }, (f.reason || "").replace("두 모델의 판단이 갈립니다. 다른 모델의 의견: ", "근거를 쓰는 모델의 의견: "))))));
-  if (r) paper.append(h("p", { class: "length num" }, lengthText(c, r)));
-  if (g) { const o = others(c, r); if (o) paper.append(o); }
-  if (r && r.criteria) paper.append(checks(c, r, source));
-
+  /* 원문의 근거 구절에 표시해 두고, 어느 지적이 원문에 자리를 잡았는지 기억한다 */
   const body = h("div", { class: "body" });
   for (const para of source.body.split(/\n\s*\n/)) {
     const spots = finds.map((f) => ({ f, range: locate(para, f.source_quote) })).filter((x) => x.range)
       .map(({ f, range }) => ({ range, id: f.id, cls: f.state }));
     body.append(h("p", {}, marked(para, spots)));
   }
-  const src = h("aside", { class: "source", "aria-label": "원문" }, h("div", { class: "stick" },
-    h("p", { class: "tag" }, ["원문", source.genre].filter(Boolean).join(" · ")),
-    h("h2", {}, source.title || "제목 없는 원문"), body));
+  const cited = new Set([...body.querySelectorAll("mark[data-f]")].map((m) => m.dataset.f));
 
-  const el = h("section", { class: "sheet" }, head, h("div", { class: "desk" }, paper, src));
+  const base = c.base && D.index[c.base] ? D.index[c.base].c : null;
+  const lines = h("ol", { class: "lines" });
+  const notes = h("div", { class: "notes" });
+  c.sections.forEach((s, i) => {
+    const n = i + 1, mine = finds.filter((f) => f.section === n);
+    const spots = mine.map((f) => ({ f, range: locate(s.text, f.quote) })).filter((x) => x.range)
+      .map(({ f, range }) => ({ range, id: f.id, cls: f.state }));
+    const cell = h("div", { class: "cell" }, h("p", { class: "say" }, marked(s.text, spots)));
+    if (edited && edited.has(i)) cell.append(h("p", { class: "hint" }, "방금 바꾼 문장입니다."));
+    const changed = c.changed && c.changed.includes(n);
+    if (changed && base && base.sections[i]) cell.append(h("p", { class: "hint" }, `바꾸기 전: ${base.sections[i].text}`));
+    else if (changed) cell.append(h("p", { class: "hint" }, "시험하려고 바꾼 문장입니다."));
+    const worst = mine.some((f) => f.state === "fail") ? "fail" : mine.length ? "unsure" : "";
+    lines.append(h("li", { class: `line ${worst}`, id: `s${n}` }, h("span", { class: "n num", title: s.role || null }, String(n)), cell));
+    mine.forEach((f) => notes.append(note(f, c, i, fresh, cited.has(f.id), r)));
+  });
+
+  const parts = [head];
+  const info = g ? testInfo(c, r) : null;
+  if (info) parts.push(info);
+  const alerts = [r && r.note, r && r.rules_only && "모델을 부르지 못해 코드 규칙만 본 결과입니다."].filter(Boolean);
+  if (alerts.length) parts.push(h("div", { class: "alert" }, alerts.map((t) => h("p", {}, t))));
+  const left = h("div", { class: "left" }, lines);
+  const whole = finds.filter((f) => !f.section);
+  if (whole.length) left.append(h("section", { class: "whole", "aria-label": "대본 전체에 대한 지적" }, whole.map((f) => note(f, c, null, fresh, cited.has(f.id), r))));
+  if (r && !finds.length) left.append(h("p", { class: "clean" }, "고칠 곳이 없습니다."));
+  if (hints.length) left.append(h("section", { class: "hints" }, h("h2", {}, "참고"),
+    h("p", { class: "hint" }, "판정 모델은 문제일 수 있다고 봤지만 원문에서 근거를 찾지 못한 항목입니다. 판정에는 넣지 않았습니다."),
+    hints.map((f) => h("div", { class: "note hint-note" },
+      h("p", { class: "flag" }, h("b", {}, D.criteria[f.criterion].name), f.p != null ? h("span", { class: "by num" }, `판정 모델이 문제없다고 본 확률 ${pct(f.p)}`) : null),
+      h("p", {}, (f.reason || "").replace("두 모델의 판단이 갈립니다. 다른 모델의 의견: ", "근거를 쓰는 모델의 의견: "))))));
+  if (r) left.append(h("p", { class: "length num" }, lengthText(c, r), optionText(c.option) ? ` 쇼더스 설정: ${optionText(c.option)}.` : ""));
+  parts.push(h("div", { class: "proofs" }, left, notes.children.length ? notes : null));
+
+  parts.push(h("div", { class: "folds" },
+    h("details", { class: "fold source", open: true },
+      h("summary", {}, "원문", h("span", { class: "state" }, source.genre || "")),
+      h("div", { class: "in" }, source.title ? h("h2", {}, source.title) : null, body)),
+    g ? others(c, r) : null,
+    r && r.criteria ? h("details", { class: "fold" },
+      h("summary", {}, "기준별 결과와 판정 모델에 던진 질문", h("span", { class: "state" }, criteriaSummary(r.criteria))),
+      h("div", { class: "in" }, checks(c, r, source))) : null));
+
+  const draft = () => ({ title: source.title || "", body: source.body, script: c.sections.map((s) => s.text).join("\n") });
+  parts.push(h("div", { class: "again" },
+    h("p", {}, "대본을 고쳐서 다시 판정해 볼 수 있습니다."),
+    h("button", { type: "button", class: "primary", onclick: () => { ui.draft = draft(); location.hash = "#/new"; } }, "대본 고치기"),
+    h("button", { type: "button", class: "primary ghost", onclick: () => { ui.draft = null; location.hash = "#/new"; } }, "새 대본")));
+
+  const el = h("article", { class: "res" }, parts);
   el.addEventListener("click", (e) => {
+    const go = e.target.closest("[data-go]");
+    if (go) { pick(el, go.dataset.go, "source"); return; }
     const m = e.target.closest("[data-f]");
-    if (m && !e.target.closest("button, a")) pick(el, m.dataset.f, true);
+    if (m && !e.target.closest("button, a")) pick(el, m.dataset.f, m.matches("mark") ? "note" : "");
   });
   const first = finds.find((f) => f.source_quote && f.quote) || finds[0];
-  if (first) pick(el, first.id, false);
+  if (first) pick(el, first.id, "");
   return el;
 }
 
@@ -314,31 +364,43 @@ function lengthText(c, r) {
   return parts.join(" ");
 }
 
-function note(f, c, i, fresh) {
-  const sure = f.state === "fail";
-  const why = f.reason || D.criteria[f.criterion].bad + ".";
-  const by = f.by === "rule" ? "코드 규칙으로 확인" : f.p != null ? `판정 모델이 문제없다고 본 확률 ${pct(f.p)}` : "";
-  const el = h("div", { class: `note ${f.state}`, "data-f": f.id, tabindex: "0", role: "button", "aria-label": `${FLAG[f.criterion]} 근거 보기` },
-    h("p", { class: "flag" }, h("b", {}, FLAG[f.criterion]), sure ? null : h("span", { class: "q" }, "판단이 갈림"), h("span", { class: "by num" }, by)),
-    h("p", { class: "why" }, why),
-    f.source_quote ? h("p", { class: "cite" }, h("span", {}, "원문"), `“${f.source_quote.trim()}”`) : null);
-  if (f.fix && i != null && f.fix.trim() !== c.sections[i].text) {
-    el.append(h("div", { class: "fix" }, h("p", { class: "fix-cap" }, "고친 문장 제안"), h("p", {}, f.fix),
-      h("button", { type: "button", class: "text", onclick: () => rewriteWith(c, i, f.fix, fresh) }, "이 문장으로 바꿔 다시 판정하기")));
+/* 고칠 곳 메모: 어느 문장이, 왜, 원문에는 뭐라고 되어 있고, 어떻게 고치면 되는지 */
+function whyText(f, r) {
+  if (f.reason) return f.reason;
+  if (f.criterion === "core" && r && r.kinds && r.kinds.length) {
+    return `원문을 ‘${r.kinds.map(([k]) => D.kinds[k]).join("’ 또는 ‘")}’로 읽었고, 그런 글이 독자에게 주려던 것이 대본에 없다고 봤습니다.`;
   }
-  el.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === el) el.click(); });
+  return D.criteria[f.criterion].bad + ".";
+}
+
+function note(f, c, i, fresh, cited, r) {
+  const fix = (f.fix || "").replace(ROLE, "").trim();
+  const el = h("div", { class: `note ${f.state}`, "data-f": f.id },
+    h("p", { class: "flag" }, h("span", {}, i == null ? "대본 전체" : `${i + 1}번 문장`), h("b", {}, FLAG[f.criterion]),
+      f.state === "fail" ? null : h("span", { class: "q" }, "판단이 갈림"), f.by === "rule" ? h("span", { class: "by" }, "코드 규칙으로 확인") : null),
+    h("p", {}, whyText(f, r)),
+    f.source_quote ? h("p", { class: "cite" }, "원문: ", h("q", {}, f.source_quote.trim())) : null);
+  const acts = [];
+  if (fix && i != null && fix !== c.sections[i].text) {
+    el.append(h("p", { class: "fix" }, "고친 문장: ", fix));
+    acts.push(h("button", { type: "button", class: "text", onclick: () => rewriteWith(c, i, fix, fresh) }, "이 문장으로 바꿔 다시 판정"));
+  }
+  if (cited) acts.push(h("button", { type: "button", class: "text quiet", "data-go": f.id }, "원문에서 보기"));
+  if (acts.length) el.append(h("div", { class: "acts" }, acts));
   return el;
 }
 
+/* 같은 지적끼리(대본의 구절, 메모, 원문의 구절) 함께 켠다. move가 있으면 그쪽으로 데려간다 */
 function pick(root, id, move) {
+  const sel = `[data-f="${CSS.escape(id)}"]`;
   root.querySelectorAll(".on").forEach((x) => x.classList.remove("on"));
-  root.querySelectorAll(`[data-f="${CSS.escape(id)}"]`).forEach((x) => x.classList.add("on"));
-  const target = root.querySelector(`.source mark[data-f="${CSS.escape(id)}"]`);
-  if (target && move) {
-    const box = root.querySelector(".source .stick");
-    if (getComputedStyle(box).position === "sticky" && box.scrollHeight > box.clientHeight + 4) box.scrollTo({ top: target.offsetTop - box.clientHeight / 3, behavior: "smooth" });
-    else if (matchMedia("(max-width: 1100px)").matches) target.scrollIntoView({ block: "center", behavior: "smooth" });
-  }
+  root.querySelectorAll(sel).forEach((x) => x.classList.add("on"));
+  const target = move === "source" ? root.querySelector(`.source mark${sel}`) : move === "note" ? root.querySelector(`.note${sel}`) : null;
+  if (!target) return;
+  const fold = target.closest("details");
+  if (fold) fold.open = true;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView({ block: move === "source" ? "center" : "nearest", behavior: calm ? "auto" : "smooth" });
 }
 
 /* 검사 항목: 기준별 결과와, 펼치면 실제로 던진 질문과 확률 */
@@ -385,89 +447,98 @@ function checks(c, r, source) {
     return det;
   });
   return h("section", { class: "checks" },
-    h("h3", {}, "검사 항목"),
     h("p", { class: "hint" }, `막대는 판정 모델이 ‘문제없다’고 본 확률입니다. ${pct(th.low)} 아래는 문제, ${pct(th.high)} 위는 괜찮음, 그 사이는 애매함으로 읽고, 애매하면 글을 쓰는 모델에게 근거를 받아 정합니다. 줄을 누르면 실제로 던진 질문이 나옵니다.`),
     rows,
-    r.models ? h("p", { class: "hint num" }, `판정 모델 ${r.models.decision}${r.models.writer ? ` · 근거를 쓴 모델 ${r.models.writer}` : ""}${r.tokens ? ` · 입력 ${r.tokens.toLocaleString()}토큰` : ""}${r.version ? ` · 판정기 ${r.version}` : ""}`) : null);
+    r.models ? h("p", { class: "hint num" }, `판정 모델 ${r.models.decision}${r.models.writer ? `, 근거를 쓴 모델 ${r.models.writer}` : ""}${r.tokens ? `, 입력 ${r.tokens.toLocaleString()}토큰` : ""}${r.version ? `, 판정기 ${r.version}` : ""}`) : null);
 }
 
 /* ---------- 새 대본 판정 ---------- */
-const SAMPLES = [
-  { name: "잘 쓴 대본", source: "B2", lines: null, from: "H1" },
-  { name: "금액이 틀린 대본", source: "B1", from: "B1-a" },
-  { name: "첫 문장이 풀리지 않는 대본", source: "N2", from: "N2-a" },
-];
-
 function splitScript(text) {
-  return text.split(/\n+/).map((x) => x.replace(/^\s*(\d+[.)]|[-•])\s*/, "").replace(/^\((훅|포인트|통계|인용|행동 유도)\)\s*/, "").trim()).filter(Boolean)
+  return text.split(/\n+/).map((x) => x.replace(/^\s*(\d+[.)]|[-•])\s*/, "").replace(ROLE, "").trim()).filter(Boolean)
     .map((t, i) => ({ role: i === 0 ? "훅" : "포인트", text: t }));
 }
 
 function drawNew() {
   const d = ui.draft || { title: "", body: "", script: "" };
-  const title = h("input", { id: "w-title", type: "text", value: d.title, maxlength: 300, placeholder: "원문 제목 (없으면 비워 둡니다)" });
-  const body = h("textarea", { id: "w-body", rows: 16, maxlength: 12000, placeholder: "쇼더스에 넣은 원문을 붙여 넣습니다." }, d.body);
-  const script = h("textarea", { id: "w-script", rows: 12, placeholder: "한 줄에 한 문장씩 적습니다. 첫 줄이 훅입니다." }, d.script);
+  const title = h("input", { id: "w-title", type: "text", value: d.title, maxlength: 300, placeholder: "제목 (없으면 비워 둡니다)", "aria-label": "원문 제목" });
+  const body = h("textarea", { id: "w-body", rows: 5, maxlength: 12000, placeholder: "기사, 블로그 글, 제품 소개처럼 대본의 바탕이 된 글을 붙여 넣으세요." }, d.body);
+  const script = h("textarea", { id: "w-script", rows: 4, placeholder: "한 줄에 한 문장씩 붙여 넣으세요. 첫 줄이 훅입니다." }, d.script);
   const msg = h("p", { class: "alert", role: "alert", hidden: true });
-  const count = h("p", { class: "hint num" });
+  const count = h("p", { class: "count num" });
+  const grow = (t) => { t.style.height = "auto"; t.style.height = `${t.scrollHeight + 2}px`; };
   const tally = () => {
     const s = splitScript(script.value);
     const sec = s.reduce((a, x) => a + secondsOf(x), 0);
-    count.textContent = s.length ? `문장 ${s.length}개, 읽는 데 약 ${sec.toFixed(1)}초` : "";
+    count.textContent = `원문 ${body.value.trim().length.toLocaleString()}자, 대본 ${s.length}문장${s.length ? `, 읽는 데 약 ${Math.round(sec)}초` : ""}`;
+    ui.draft = { title: title.value, body: body.value, script: script.value }; // 다른 화면에 다녀와도 쓰던 글이 남는다
   };
-  script.addEventListener("input", tally);
+  [body, script].forEach((t) => t.addEventListener("input", () => { grow(t); tally(); }));
+  title.addEventListener("input", tally);
   const go = h("button", { type: "button", class: "primary" }, "판정하기");
   go.addEventListener("click", () => {
     const sections = splitScript(script.value);
-    ui.draft = { title: title.value, body: body.value, script: script.value };
     const say = (t) => { msg.textContent = t; msg.hidden = false; };
     if (!body.value.trim()) return say("원문을 넣어 주세요. 원문과 견줘야 사실이 맞는지 볼 수 있습니다.");
     if (!sections.length) return say("대본을 한 줄에 한 문장씩 넣어 주세요.");
     if (sections.length > 20) return say("대본은 20문장까지 판정합니다.");
+    if (sections.some((s) => s.text.length > 600)) return say("한 문장은 600자까지 판정합니다. 한 줄에 한 문장씩 나눠 주세요.");
     judgeNow({ title: title.value.trim(), body: body.value.trim() }, sections);
   });
-  const fill = (s) => {
-    const src = D.sources[s.source], c = D.index[s.from].c;
-    title.value = src.title; body.value = src.body; script.value = c.sections.map((x) => x.text).join("\n");
-    msg.hidden = true; tally();
-  };
-  main.replaceChildren(h("div", { class: "form" },
-    h("header", {}, h("h1", {}, "새 대본 판정"),
-      h("p", {}, "원문과, 그 원문으로 만든 대본을 넣으면 영상으로 만들어도 되는지 봅니다. 쇼더스에서는 대본 화면의 문장을 그대로 옮기면 됩니다."),
-      h("p", { class: "samples" }, "예시로 채우기 ", SAMPLES.map((s) => h("button", { type: "button", class: "text", onclick: () => fill(s) }, s.name)))),
-    h("div", { class: "cols" },
-      h("div", {}, h("label", { for: "w-title" }, "원문"), title, body),
-      h("div", {}, h("label", { for: "w-script" }, "대본"), script, count,
-        msg, h("div", { class: "go" }, go, D.has_key ? null : h("p", { class: "hint" }, "서버에 Gemini 키가 없어 코드 규칙만 봅니다. 수치, 외국 문자, 반복은 볼 수 있습니다."))))));
-  tally();
+  main.replaceChildren(h("div", { class: "home" },
+    h("header", {},
+      h("h1", {}, "이 대본, 영상으로 만들어도 될까요?"),
+      h("p", { class: "lead" }, "쇼더스가 만든 쇼츠 대본을 원문과 견줘, 사실이 바뀌었거나 핵심이 빠진 문장을 찾아 줍니다.")),
+    h("div", { class: "composer" },
+      h("div", { class: "block" }, h("label", { for: "w-body" }, "원문", h("span", {}, "쇼더스에 넣은 글")), title, body),
+      h("div", { class: "block" }, h("label", { for: "w-script" }, "대본", h("span", {}, "쇼더스가 만든 대본")), script,
+        h("div", { class: "foot" }, count, go))),
+    msg,
+    D.has_key ? null : h("p", { class: "hint" }, "서버에 Gemini 키가 없어 코드 규칙만 봅니다. 수치, 외국 문자, 반복은 볼 수 있습니다."),
+    h("div", { class: "examples" },
+      h("p", {}, "처음이라면 예시로 해 보세요."),
+      h("div", { class: "chips-row" }, EXAMPLES.filter(([, id]) => D.index[id]).map(([name, id]) => h("a", { class: "chip", href: link(D.index[id].g.key, id) }, name)))),
+    h("p", { class: "fine" }, "코드 규칙, 예/아니오 질문, 원문 근거 찾기 순서로 보고 통과, 재작성, 사람 확인 가운데 하나로 답합니다. ", h("a", { href: "#/criteria" }, "판정 기준 보기"),
+      h("br"), "넣은 글은 판정을 위해 Google Gemini API로 보냅니다. 개인 정보가 든 글은 넣지 마세요.")));
+  grow(body); grow(script); tally();
 }
 
 async function judgeNow(source, sections, edited) {
   const steps = ["코드 규칙으로 수치와 반복을 봅니다", `판정 모델에 질문 ${sections.length * 3 + 14}개를 던집니다`, "의심되는 곳의 근거를 원문에서 찾습니다"];
   const list = h("ol", { class: "steps" }, steps.map((s) => h("li", {}, s)));
   const clockEl = h("p", { class: "hint num" }, "0초");
+  const token = ++ui.waiting;
+  const mine = () => token === ui.waiting && Boolean(main.querySelector(".waiting")); // 기다리는 동안 다른 화면으로 갔으면 끌고 오지 않는다
   main.replaceChildren(h("div", { class: "waiting", role: "status" }, h("h1", {}, "판정하고 있습니다"), list, clockEl, h("p", { class: "hint" }, "보통 4~8초 걸립니다. 무료 한도에 걸리면 조금 더 걸립니다.")));
+  scrollTo(0, 0);
   const t0 = Date.now();
   const tick = setInterval(() => {
-    const s = (Date.now() - t0) / 1000;
+    const s = (Date.now() - t0) / 1000, at = s < 0.4 ? 0 : s < 1.6 ? 1 : 2;
     clockEl.textContent = `${Math.floor(s)}초`;
-    [...list.children].forEach((li, i) => li.classList.toggle("now", i === (s < 0.4 ? 0 : s < 1.6 ? 1 : 2)));
-    [...list.children].forEach((li, i) => li.classList.toggle("done", i < (s < 0.4 ? 0 : s < 1.6 ? 1 : 2)));
+    [...list.children].forEach((li, i) => { li.classList.toggle("now", i === at); li.classList.toggle("done", i < at); });
   }, 150);
-  const { ok, data } = await api("/api/judge", { ...source, sections });
+  const { ok, status, data } = await api("/api/judge", { ...source, sections }).catch(() => ({ ok: false, status: 0, data: {} }));
   clearInterval(tick);
   let r = data;
   if (!ok) {
-    if (!data.rules) { main.replaceChildren(h("div", { class: "waiting" }, h("h1", {}, "판정하지 못했습니다"), h("p", { class: "alert" }, data.error || data.detail || "서버가 응답하지 않습니다."), h("a", { class: "primary", href: "#/new", onclick: () => setTimeout(route) }, "돌아가기"))); return; }
+    if (!data.rules) {
+      const why = data.error || (typeof data.detail === "string" ? data.detail : "") || (status === 422 ? "입력을 확인해 주세요. 원문은 12,000자, 대본은 20문장, 한 문장은 600자까지 판정합니다." : "서버가 응답하지 않습니다.");
+      if (mine()) main.replaceChildren(h("div", { class: "waiting" }, h("h1", {}, "판정하지 못했습니다"), h("p", { class: "alert" }, why), h("button", { type: "button", class: "primary", onclick: route }, "돌아가기")));
+      return;
+    }
     r = { ...data.rules, rules_only: true, note: data.error, headline: data.rules.verdict === "pass" ? "코드 규칙에서는 걸리는 것이 없습니다." : "코드 규칙에서 문제가 나왔습니다.", findings: data.rules.findings };
   }
-  const c = { id: "", sections, option: null };
-  const view = sheet({ c, r, source: { title: source.title, body: source.body }, fresh: source, edited });
-  const bar = h("div", { class: "newbar" },
-    h("a", { class: "primary", href: "#/new", onclick: (e) => { e.preventDefault(); ui.draft = { ...source, script: sections.map((s) => s.text).join("\n") }; drawNew(); scrollTo(0, 0); } }, "대본 고치기"),
-    h("button", { type: "button", class: "text", onclick: () => { ui.draft = null; drawNew(); scrollTo(0, 0); } }, "다른 대본 판정하기"));
-  main.replaceChildren(h("div", { class: "work solo" }, h("div", {}, bar, view)));
-  scrollTo(0, 0);
+  const n = ++ui.seq;
+  ui.runs.unshift({ n, name: source.title || sections[0].text, source, sections, r, edited });
+  ui.runs.splice(8);
+  if (mine()) location.hash = `#/run/${n}`;
+  else drawSide();
+}
+
+/* 방금 판정한 대본. 이 탭을 닫거나 새로 고치면 사라진다 */
+function drawRun(n) {
+  const x = ui.runs.find((y) => y.n === n);
+  if (!x) { location.replace("#/new"); return; }
+  main.replaceChildren(sheet({ c: { id: "", sections: x.sections, option: null }, r: x.r, source: x.source, fresh: x.source, edited: x.edited }));
 }
 
 function rewriteWith(c, i, text, fresh) {
@@ -500,7 +571,7 @@ function drawLabel(id) {
     status.textContent = "저장하는 중입니다.";
     const { ok, data } = await api("/api/label", { id: c.id, label, reason: reason || "" });
     if (!ok) { status.textContent = data.detail || "저장하지 못했습니다."; return false; }
-    D.labels = cleanLabels(data.labels); D.report = data.report || D.report; ui.rail = null;
+    D.labels = cleanLabels(data.labels); D.report = data.report || D.report;
     return true;
   };
 
@@ -516,12 +587,9 @@ function drawLabel(id) {
   const pass = h("button", { type: "button", class: "choice", onclick: async () => { if (await save("통과", "")) nextTodo(); } }, "통과", h("kbd", {}, "1"));
   const hold = h("button", { type: "button", class: "choice", onclick: () => { why.hidden = false; memo.focus(); } }, "보류", h("kbd", {}, "2"));
 
-  let t = 0;
-  const lines = h("ol", { class: "lines" }, c.sections.map((s, i) => {
-    const li = h("li", { class: "line" }, h("div", { class: "gutter num" }, h("b", {}, String(i + 1)), h("span", {}, s.role || ""), h("span", {}, clock(t))), h("div", { class: "cell" }, h("p", { class: "say" }, s.text)));
-    t += secondsOf(s);
-    return li;
-  }));
+  const t = c.sections.reduce((a, s) => a + secondsOf(s), 0);
+  const lines = h("ol", { class: "lines" }, c.sections.map((s, i) => h("li", { class: "line" },
+    h("span", { class: "n num", title: s.role || null }, String(i + 1)), h("div", { class: "cell" }, h("p", { class: "say" }, s.text)))));
   const src = D.sources[c.source];
   const said = (x) => [h("b", {}, x.label), x.problem ? ` ${x.problem}.` : "", x.reason ? ` ${x.reason}` : ""];
   const claudeSaid = claude ? h("p", { class: "said" }, h("span", {}, "Claude 라벨"), said(claude),
@@ -538,22 +606,22 @@ function drawLabel(id) {
     ] : [
       claudeSaid,
       mine ? h("p", { class: "said" }, h("span", {}, "사람 라벨"), said(mine)) : null,
-      h("p", { class: "hint" }, h("a", { href: link(g.key, c.id) }, "이 대본의 판정 결과 보기"), " · 이 주소는 보기 전용입니다. 저장소를 내려받아 실행하면 판정을 가린 채 직접 라벨을 달 수 있습니다."),
+      h("p", { class: "hint" }, h("a", { href: link(g.key, c.id) }, "이 대본의 판정 결과 보기"), ". 이 주소는 보기 전용입니다. 저장소를 내려받아 실행하면 판정을 가린 채 직접 라벨을 달 수 있습니다."),
     ]);
 
   main.replaceChildren(h("div", { class: "labeling" },
     h("header", {},
       h("div", { class: "progress" },
         h("h1", {}, "라벨"),
-        h("span", { class: "num count" }, `Claude 라벨 ${pool.filter((x) => D.first_pass[x.c.id]).length}편 · 사람 라벨 ${done}편`),
+        h("span", { class: "num count" }, `Claude 라벨 ${pool.filter((x) => D.first_pass[x.c.id]).length}편, 사람 라벨 ${done}편`),
         D.writable ? h("span", { class: "track" }, h("i", { style: `width:${(done / pool.length) * 100}%` })) : null,
-        h("span", { class: "where num" }, `${c.id} · ${g.name}`),
+        h("span", { class: "where num" }, `${c.id}, ${g.name}`),
         h("nav", {}, h("button", { type: "button", class: "text", disabled: at === 0, onclick: () => step(-1) }, "이전"), h("button", { type: "button", class: "text", disabled: at === pool.length - 1, onclick: () => step(1) }, "다음"))),
       h("p", {}, "판정기와 견준 기준 라벨입니다. 사람이 아니라 Claude가, 판정기에 넣기 전에 원문과 대본만 보고 ‘이대로 영상으로 내보내도 되는가’를 적었습니다. 사실이 바뀌었거나, 글의 핵심이 빠졌거나, 같은 말을 되풀이하거나, 훅이 풀리지 않거나, 흐름이 끊기거나, 글자가 깨졌으면 보류로 봤습니다.",
         D.writable ? " 여기서 직접 라벨을 달면 그 대본은 사람 라벨로 견줍니다. 판정 결과는 가려 두었습니다." : "")),
     h("div", { class: "desk" },
       h("section", { class: "paper", "aria-label": "대본" }, lines, h("p", { class: "length num" }, `문장 ${c.sections.length}개, 읽는 데 ${t.toFixed(1)}초.`), bar),
-      h("aside", { class: "source", "aria-label": "원문" }, h("div", { class: "stick" }, h("p", { class: "tag" }, ["원문", src.genre].filter(Boolean).join(" · ")), h("h2", {}, src.title),
+      h("aside", { class: "source", "aria-label": "원문" }, h("div", { class: "stick" }, h("p", { class: "tag" }, ["원문", src.genre].filter(Boolean).join(", ")), h("h2", {}, src.title),
         h("div", { class: "body" }, src.body.split(/\n\s*\n/).map((p) => h("p", {}, p))))))));
   ui.keys = { 1: () => D.writable && pass.click(), 2: () => D.writable && hold.click(), ArrowLeft: () => step(-1), ArrowRight: () => step(1) };
 }
@@ -563,7 +631,7 @@ addEventListener("keydown", (e) => {
   const view = document.body.dataset.view;
   if (view === "label" && ui.keys && ui.keys[e.key]) { e.preventDefault(); ui.keys[e.key](); }
   if (view === "judge" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
-    const a = $(`.case-head nav a[title*="${e.key === "ArrowLeft" ? "이전" : "다음"}"]`);
+    const a = $(`.crumb nav a[title*="${e.key === "ArrowLeft" ? "이전" : "다음"}"]`);
     if (a) location.hash = a.getAttribute("href");
   }
 });
@@ -598,7 +666,7 @@ function drawCriteria() {
     h("table", { class: "rule" }, h("tbody", {},
       h("tr", {}, h("th", { class: "rewrite" }, "재작성"), h("td", {}, "필수 기준을 하나라도 어겼거나, 품질 기준을 둘 이상 어겼습니다. 어느 문장이 왜 문제인지와 원문의 근거를 함께 보여 줍니다.")),
       h("tr", {}, h("th", { class: "human" }, "사람 확인"), h("td", {}, "어느 문장이 원문과 다른지를 두고 두 모델의 판단이 갈렸거나, 원문에 정보가 적어 다시 써도 나아지기 어렵습니다. 자동으로 정하지 않고 사람에게 넘깁니다.")),
-      h("tr", {}, h("th", {}, "통과"), h("td", {}, "영상으로 만들어도 됩니다. 품질 기준 하나에만 걸리면 통과시키고 의견을 남깁니다. 판정 모델만 의심하고 근거를 찾지 못한 항목도 통과시키고 참고로 남깁니다.")))),
+      h("tr", {}, h("th", { class: "pass" }, "통과"), h("td", {}, "영상으로 만들어도 됩니다. 품질 기준 하나에만 걸리면 통과시키고 의견을 남깁니다. 판정 모델만 의심하고 근거를 찾지 못한 항목도 통과시키고 참고로 남깁니다.")))),
     h("p", {}, "점수를 내지 않은 이유는, 받은 사람이 할 일이 달라지지 않기 때문입니다. 72점과 78점은 무엇을 고쳐야 하는지 말해 주지 않습니다. 대본을 받은 쪽이 할 수 있는 일은 그대로 만들기, 다시 쓰기, 사람이 보기 셋뿐이라 결과도 셋으로 냈습니다."),
 
     h("h2", {}, "판정하는 순서"),
@@ -610,7 +678,7 @@ function drawCriteria() {
     h("p", {}, "‘이 대본은 얼마나 좋은가’ 하나만 물어도 통과시킬지 말지는 비슷하게 가릅니다(", h("a", { href: "#/proof" }, "검증"), "에 견준 표가 있습니다). 그래도 질문을 나눈 것은, 총점은 어느 문장이 왜 문제인지를 말해 주지 않기 때문입니다."),
 
     h("h2", {}, "기준마다 던지는 질문"),
-    h("p", {}, "대본 화면에서 검사 항목의 줄을 누르면 그 대본에 실제로 던진 질문과 답이 나옵니다. 글 종류에 따라 ‘핵심’이 달라서, 원문이 어떤 글인지 먼저 고르게 한 뒤 그 종류의 질문으로 봅니다. 종류가 둘로 갈리면(둘째 종류의 확률이 ", pct(th.plural), " 이상) 두 질문 가운데 대본에 유리한 쪽으로 읽습니다."),
+    h("p", {}, "대본 화면 아래의 ‘기준별 결과’를 펼쳐 줄을 누르면 그 대본에 실제로 던진 질문과 답이 나옵니다. 글 종류에 따라 ‘핵심’이 달라서, 원문이 어떤 글인지 먼저 고르게 한 뒤 그 종류의 질문으로 봅니다. 종류가 둘로 갈리면(둘째 종류의 확률이 ", pct(th.plural), " 이상) 두 질문 가운데 대본에 유리한 쪽으로 읽습니다."),
     h("ul", { class: "kinds" }, Object.entries(D.kinds).map(([, name]) => h("li", {}, name)))));
 }
 
@@ -633,7 +701,7 @@ function drawProof() {
   const sec = [];
 
   /* 무엇으로 시험했나 */
-  const groupRow = (k) => G(k) ? h("tr", {}, h("th", {}, h("a", { href: `#/judge/${k}` }, G(k).name)), h("td", { class: "num" }, G(k).n), h("td", { class: "num" }, cnt(k, "pass")),
+  const groupRow = (k) => G(k) ? h("tr", {}, h("th", {}, h("a", { href: `#/scripts/${k}` }, G(k).name)), h("td", { class: "num" }, G(k).n), h("td", { class: "num" }, cnt(k, "pass")),
     h("td", { class: "num" }, cnt(k, "rewrite")), h("td", { class: "num" }, cnt(k, "human")), h("td", { class: "num dim" }, G(k).versions.join(", "))) : null;
   const B = D.before;
   sec.push(h("section", {},
@@ -656,7 +724,7 @@ function drawProof() {
       h("p", {}, `개발용에서는 Claude 라벨과 ${B.agreement.real.first.n}편 가운데 ${B.agreement.real.first.agree}편이 같았습니다. 판정기를 고정하고(${B.version}) 검증용 1차 25편을 처음 넣자 ${b.agree}편으로 떨어졌습니다. 심은 결함은 모두 잡았지만, 문제없는 대본 ${b.asked_good.length}편을 사람 확인으로 넘겼습니다. ‘핵심 전달’과 ‘단서와 주의 유지’ 질문이 개발용 글 종류(뉴스, 후기, 제품 소개)에 맞춰져 있어서, 인터뷰나 통계 자료, 행사 안내문에서는 판정 모델의 의심이 빗나갔습니다.`),
       h("p", {}, `그래서 세 가지를 고쳤습니다(${R.version}). 질문 네 개의 문구를 글 종류에 덜 기대게 바꿨고, 판정 모델만 의심하고 근거를 못 찾은 ‘핵심’과 ‘단서’ 항목은 사람에게 넘기지 않고 참고로만 남기게 했고, 코드 규칙 두 가지(단위만 다른 수치, 읽을 수 없는 기호)를 손봤습니다. 검증용 1차는 이 수정에 쓰였으므로 아래 표의 가운데 칸은 증거가 아닙니다. 고친 판정기의 증거는 오른쪽 검증용 2차입니다.`),
       h("table", { class: "t" },
-        h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", {}, `검증용 1차 · 고치기 전 ${B.version}`), h("th", {}, `검증용 1차 · 고친 뒤 ${R.version}`), h("th", {}, `검증용 2차 · 처음 ${R.version}`))),
+        h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", {}, `검증용 1차, 고치기 전 ${B.version}`), h("th", {}, `검증용 1차, 고친 뒤 ${R.version}`), h("th", {}, `검증용 2차, 처음 ${R.version}`))),
         h("tbody", {},
           h("tr", {}, h("th", {}, "Claude 라벨과 같은 판단"), h("td", { class: "num" }, `${b.agree} / ${b.n}`), h("td", { class: "num" }, `${a.agree} / ${a.n}`), h("td", { class: "num" }, a2 ? `${a2.agree} / ${a2.n}` : "")),
           h("tr", {}, h("th", {}, "통과인데 사람 확인으로 넘김"), h("td", { class: "num" }, b.asked_good.length), h("td", { class: "num" }, a.asked_good.length), h("td", { class: "num" }, a2 ? a2.asked_good.length : "")),
@@ -706,7 +774,7 @@ function drawProof() {
     h("thead", {}, h("tr", {}, h("th", {}, "심은 결함"), h("th", {}, "편"), h("th", {}, "잡음"), h("th", {}, "애매"), h("th", {}, "놓침"), h("th", {}, "규칙만으로"), h("th", {}, "대본"))),
     h("tbody", {}, rows.map((d) => h("tr", {}, h("th", {}, d.kind), h("td", { class: "num" }, d.n), h("td", { class: "num" }, d.caught), h("td", { class: "num" }, d.unsure || ""),
       h("td", { class: `num ${d.missed ? "bad" : ""}` }, d.missed || ""), h("td", { class: "num dim" }, d.rule || ""),
-      h("td", { class: "cases" }, d.ids.map(([i, how, v]) => h("a", { href: link((D.index[i] || { g: { key: "defects" } }).g.key, i), class: how, title: `${how === "caught" ? "잡음" : how === "unsure" ? "애매" : "놓침"} · ${WORD[v]}` }, i))))),
+      h("td", { class: "cases" }, d.ids.map(([i, how, v]) => h("a", { href: link((D.index[i] || { g: { key: "defects" } }).g.key, i), class: how, title: `${how === "caught" ? "잡음" : how === "unsure" ? "애매" : "놓침"}, ${WORD[v]}` }, i))))),
       h("tr", { class: "sum" }, h("th", {}, "합"), h("td", { class: "num" }, rows.reduce((a, d) => a + d.n, 0)), h("td", { class: "num" }, rows.reduce((a, d) => a + d.caught, 0)),
         h("td", { class: "num" }, rows.reduce((a, d) => a + d.unsure, 0)), h("td", { class: "num" }, rows.reduce((a, d) => a + d.missed, 0)), h("td", { class: "num dim" }, rows.reduce((a, d) => a + d.rule, 0)), h("td", {}))));
   if (R.defects) {
@@ -772,7 +840,7 @@ function drawProof() {
 
   main.replaceChildren(h("article", { class: "doc proof" },
     h("h1", {}, "판정기가 의도대로 동작하는가"),
-    h("p", { class: "lead num" }, `${R.made_at} 집계 · 판정 모델 ${R.model} · 판정기 ${R.version}`),
+    h("p", { class: "lead num" }, `${R.made_at} 집계, 판정 모델 ${R.model}, 판정기 ${R.version}`),
     sec, runBox()));
 }
 
@@ -808,10 +876,20 @@ function runBox() {
 }
 
 /* ---------- 시작 ---------- */
+$("#menu-btn").addEventListener("click", (e) => {
+  const open = $("#side").classList.toggle("open");
+  e.currentTarget.setAttribute("aria-expanded", String(open));
+});
+/* '새 대본 판정'은 쓰던 글을 비우고 연다. 이미 그 화면이면 주소가 안 바뀌므로 직접 다시 그린다 */
+document.querySelectorAll("[data-new]").forEach((a) => a.addEventListener("click", () => {
+  ui.draft = null;
+  if (D && location.hash === "#/new") { route(); scrollTo(0, 0); }
+}));
+
 (async () => {
   const { ok, data } = await api("/api/data");
   if (!ok) { main.replaceChildren(h("p", { class: "wait" }, "서버에서 자료를 받지 못했습니다. 새로 고쳐 보세요.")); return; }
   prepare(data);
-  if (!location.hash) history.replaceState(null, "", "#/judge");
+  if (!location.hash) history.replaceState(null, "", "#/new");
   route();
 })();
