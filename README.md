@@ -7,6 +7,26 @@
 - 문서: [기준 → 판정 방식 → 검증](docs/design.md)
 - 기록: [결정 기록 (시간순)](docs/decisions.md)
 
+## 무엇으로 만들었나
+
+| | |
+| --- | --- |
+| 서버 | Python 3.11 이상, FastAPI와 uvicorn. 모델 호출은 httpx로 직접 하고, LangChain 같은 LLM 프레임워크는 쓰지 않았습니다 |
+| 화면 | 빌드 없는 HTML, CSS, JavaScript 파일 세 개 (`web/`) |
+| 판정 모델 | Gemini Decision 2 (`gemini-decision-2`). 글을 쓰지 않고 예/아니오 질문마다 '예'일 확률만 돌려주는 모델입니다 |
+| 근거 모델 | Gemini Flash Lite (`gemini-3.5-flash-lite`). 의심되는 항목의 근거와 고친 문장을 씁니다. 하루 한도가 차면 다른 Gemini 모델로 넘어갑니다 |
+| 키 | Google AI Studio의 무료 Gemini API 키 하나 (`GEMINI_API_KEY`). 저장소에는 넣지 않았고, 내 컴퓨터의 `.env`와 Vercel 환경 변수에만 있습니다 |
+| 배포 | Vercel 무료 플랜 |
+| 시험 | pytest (단위 시험), `eval/run.py` (판정기 시험과 집계) |
+
+## 쓰는 법
+
+1. 첫 화면에 쇼더스에 넣은 원문과 쇼더스가 만든 대본(한 줄에 한 문장)을 붙여 넣고 **판정하기**를 누릅니다. 보통 4~8초 걸립니다.
+2. 결과는 통과, 재작성, 사람 확인 가운데 하나입니다. 대본에서 문제가 된 구절에 밑줄이 그어지고, 옆 메모에 왜 문제인지와 원문의 근거, 고친 문장이 나옵니다.
+3. 메모의 '이 문장으로 바꿔 다시 판정'이나 맨 아래의 '대본 고치기'로 고쳐서 다시 판정할 수 있습니다.
+
+처음이라면 첫 화면의 예시 네 편이나 왼쪽 목록의 대본을 눌러 보세요. 저장해 둔 판정이 바로 열립니다.
+
 ## 실행
 
 Python 3.11 이상이 필요합니다.
@@ -38,6 +58,7 @@ macOS에서는 `start.command`를 두 번 눌러도 됩니다. 처음 한 번 �
 ## 시험 다시 돌리기
 
 ```bash
+pip install pytest           # 단위 시험을 돌릴 때만 필요합니다
 python -m pytest -q          # 단위 시험
 python -m eval.run           # 전체 시험과 집계
 python -m eval.run --groups held2,held2_defects,held2_rewords    # 고른 묶음만 (여기서는 검증용 2차)
